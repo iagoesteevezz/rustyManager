@@ -154,10 +154,10 @@ pub(super) fn overlap(ui: &Ui) -> Option<String> {
 
 /// Also with `RUSTYMANAGER_TEXT_SCALE` at 1.5 and 2.25.
 #[test]
-fn every_page_fits_in_both_languages() {
+fn every_page_fits_in_every_language() {
     let dir = sys::test_dir("layout");
     let mut bad = vec![];
-    for lang in [Lang::English, Lang::Spanish] {
+    for lang in crate::lang::LANGS.map(|l| l.0) {
         {
             for page in pages() {
                 let mut view = sample(&dir, lang);
@@ -177,7 +177,7 @@ fn every_page_fits_in_both_languages() {
                         // With it, the question is at its longest.
                         found.ticked[4] = true;
                         ui.pass(&mut view);
-                        ui.nodes.iter().find(|n| n.name.starts_with(tr("Delete ", "Borrar "))).unwrap().id
+                        ui.nodes.iter().find(|n| n.name.starts_with(tr("Delete", "Borrar")) && n.name.contains(char::is_numeric)).unwrap().id
                     }
                     Page::Processes => ui.nodes.iter().find(|n| n.name.ends_with(tr("Close", "Cerrar")) && n.focusable).unwrap().id,
                     _ => continue,

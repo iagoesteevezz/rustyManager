@@ -1,5 +1,9 @@
 # Changes of RustyManager
 
+## Next
+
+- **Eight languages:** French, German, Italian, Portuguese (Brazil), Japanese and Simplified Chinese join English and Spanish. It starts in the language of Windows, and Settings changes it.
+
 ## 0.2.0 - 2026-12-30
 
 - **An installer**, next to the `.exe` that needs none: Start menu, start with Windows if you want it, and uninstalling from Settings. No administrator.

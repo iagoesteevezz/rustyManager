@@ -92,7 +92,7 @@ fn last_check(at: u64) -> String {
         (_, 0) => tr("Less than a day ago", "Hace menos de un día").into(),
         (_, days) => {
             let days = count(days as usize, ("day", "día"), ("days", "días"));
-            if lang::spanish() { format!("Hace {days}") } else { format!("{days} ago") }
+            fill(tr("{0} ago", "Hace {0}"), &[&days])
         }
     }
 }
@@ -290,11 +290,7 @@ impl App {
         c.y += 5.;
         if ui.is_open(ask) {
             let days = count(self.settings.temp_days as usize, ("day", "día"), ("days", "días"));
-            let text = if lang::spanish() {
-                format!("Borra para siempre los archivos temporales sin tocar en {days}, salvo los que estén en uso. También pide a Windows la memoria que tus programas no usan ahora: la volverán a tomar cuando la necesiten, así que el efecto dura poco. No cierra nada. Solo se pregunta esta vez.")
-            } else {
-                format!("It deletes for good the temporary files untouched for {days}, except those in use. It also asks Windows for the memory your programs are not using now: they will take it again when they need it, so it does not last long. Nothing is closed. This is only asked once.")
-            };
+            let text = fill(tr("It deletes for good the temporary files untouched for {0}, except those in use. It also asks Windows for the memory your programs are not using now: they will take it again when they need it, so it does not last long. Nothing is closed. This is only asked once.", "Borra para siempre los archivos temporales sin tocar en {0}, salvo los que estén en uso. También pide a Windows la memoria que tus programas no usan ahora: la volverán a tomar cuando la necesiten, así que el efecto dura poco. No cierra nada. Solo se pregunta esta vez."), &[&days]);
             let w = ui.size.0 - 32.;
             let th = ui.paragraph_height(&text, BODY, w - 48.);
             let hit = ui.dialog(ask, tr("What Boost does", "Qué hace el impulso"), w, th, &[(title, Kind::Accent, true), (tr("Cancel", "Cancelar"), Kind::Standard, true)], |ui, r| {

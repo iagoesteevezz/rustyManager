@@ -4,7 +4,7 @@ use crate::{
     app,
     background::{News, Watch},
     boost,
-    lang::{self, size, tr},
+    lang::{self, fill, size, tr},
     pages::World,
     settings::{Flag, Settings},
     sys, update,
@@ -162,7 +162,7 @@ impl Tray {
                 Told::Boosted(done) => {
                     self.boosting = false;
                     if done.files > 0 || done.memory > 0 {
-                        let text = if lang::spanish() { format!("Archivos temporales: {}. Memoria: {}.", size(done.files), size(done.memory)) } else { format!("Temporary files: {}. Memory: {}.", size(done.files), size(done.memory)) };
+                        let text = fill(tr("Temporary files: {0}. Memory: {1}.", "Archivos temporales: {0}. Memoria: {1}."), &[&size(done.files), &size(done.memory)]);
                         self.last = None;
                         self.icon(hwnd, NIM_MODIFY, Some((tr("Smart boost has finished", "El impulso automático ha terminado"), &text)));
                     }

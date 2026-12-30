@@ -80,7 +80,7 @@ impl App {
                 cards::group(ui, c, tr("Apps from the Store", "Apps de la Tienda"));
             } else {
                 let on = of_kind.iter().filter(|(e, _)| e.on).count();
-                let text = if lang::spanish() { format!("{on} de {} activados", of_kind.len()) } else { format!("{on} of {} on", of_kind.len()) };
+                let text = fill(tr("{0} of {1} on", "{0} de {1} activados"), &[&on, &of_kind.len()]);
                 ui.heading(&text, HEADING, c.x + 1., c.y + 10., c.w);
                 c.y += HEADING.line() + 8.;
             }

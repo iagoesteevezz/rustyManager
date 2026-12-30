@@ -121,7 +121,7 @@ impl State {
 }
 
 fn date((y, m, d): Date) -> String {
-    if lang::spanish() { format!("{d:02}/{m:02}/{y}") } else { format!("{y}-{m:02}-{d:02}") }
+    lang::date(y as u32, m, d)
 }
 
 /// Whether Windows says that the PC is protected. None if it says nothing.
@@ -151,10 +151,8 @@ fn antivirus_words(a: &Antivirus) -> &'static str {
 }
 
 fn update_words(u: &Updates) -> String {
-    let es = lang::spanish();
     let last = match u.last {
-        Some(d) if es => format!("Última instalación: {}.", date(d)),
-        Some(d) => format!("Last installed: {}.", date(d)),
+        Some(d) => fill(tr("Last installed: {0}.", "Última instalación: {0}."), &[&date(d)]),
         None => tr("No date of the last installation.", "Sin fecha de la última instalación.").into(),
     };
     let pending = match u.pending {
@@ -168,7 +166,7 @@ fn update_words(u: &Updates) -> String {
 fn link_speed(bits: u64) -> String {
     let (v, unit) = if bits >= 1_000_000_000 { (bits as f64 / 1e9, "Gbps") } else { (bits as f64 / 1e6, "Mbps") };
     let text = if v.fract() < 0.05 { format!("{v:.0}") } else { format!("{v:.1}") };
-    format!("{} {unit}", if lang::spanish() { text.replace('.', ",") } else { text })
+    format!("{} {unit}", lang::decimal(text))
 }
 
 fn step_words(step: Step, outcome: Outcome) -> (&'static str, &'static str) {
@@ -251,8 +249,7 @@ impl App {
         let title = tr("Virus & threat protection", "Protección antivirus");
         let mut desc = match (o, other) {
             (None, _) => reading.to_string(),
-            (_, Some(name)) if lang::spanish() => format!("Se encarga {name}. Analiza desde su ventana."),
-            (_, Some(name)) => format!("{name} is in charge. Scan from its own window."),
+            (_, Some(name)) => fill(tr("{0} is in charge. Scan from its own window.", "Se encarga {0}. Analiza desde su ventana."), &[&name]),
             (Some(o), _) => antivirus_words(&o.antivirus).to_string(),
         };
         let result = if s.scanning.is_some() {
@@ -294,7 +291,7 @@ impl App {
         };
         let popups = match (self.settings.on(Flag::BlockPopups), o.map_or(0, |o| o.closed)) {
             (false, 0) => tr("Windows that show up unasked.", "Ventanas que salen sin pedirlas.").to_string(),
-            (_, n) => format!("{} {}", count(n, ("closed", "cerrada"), ("closed", "cerradas")), tr("in the last 30 days", "en los últimos 30 días")),
+            (_, n) => count(n, ("closed in the last 30 days", "cerrada en los últimos 30 días"), ("closed in the last 30 days", "cerradas en los últimos 30 días")),
         };
         enum To {
             Open(&'static str),
@@ -385,7 +382,7 @@ impl App {
             (Some((_, p)), _) => {
                 ui.wake_at(ui.now + 250.);
                 let (down, up) = (size(p.down.load(Relaxed)), size(p.up.load(Relaxed)));
-                if lang::spanish() { format!("Descargado: {down}  ·  Subido: {up}") } else { format!("Downloaded: {down}  ·  Uploaded: {up}") }
+                fill(tr("Downloaded: {0}  ·  Uploaded: {1}", "Descargado: {0}  ·  Subido: {1}"), &[&down, &up])
             }
             (None, Some(Err(()))) => tr("It could not finish. Check the connection and try again.", "No ha podido terminar. Comprueba la conexión y vuelve a probar.").into(),
             (None, _) => tr("Takes under half a minute.", "Tarda menos de medio minuto.").into(),
@@ -402,7 +399,7 @@ impl App {
         if let (false, Some(Ok(r))) = (testing, &s.tested) {
             let number = |v: f64| {
                 let text = if v < 10. { format!("{v:.1}") } else { format!("{v:.0}") };
-                if lang::spanish() { text.replace('.', ",") } else { text }
+                lang::decimal(text)
             };
             for (title, value) in [(tr("Download", "Descarga"), format!("{} Mbps", number(r.down))), (tr("Upload", "Subida"), format!("{} Mbps", number(r.up))), (tr("Latency", "Latencia"), format!("{:.0} ms", r.latency_ms))] {
                 fact(ui, c, None, title, &value);

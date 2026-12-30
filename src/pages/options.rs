@@ -67,13 +67,11 @@ impl App {
                 Err(e) => *state = Update::Failed(e),
             }
         }
-        let spanish = lang::spanish();
         let (desc, label, kind) = match &*state {
             Update::Unasked => (tr("Ask GitHub if there is a new version.", "Pregunta a GitHub si hay una versión nueva.").to_string(), tr("Check", "Buscar"), Kind::Standard),
             Update::Asking(_) => (tr("Asking GitHub…", "Preguntando a GitHub…").into(), tr("Check", "Buscar"), Kind::Standard),
             Update::None => (tr("This is the latest version.", "Es la última versión.").into(), tr("Check", "Buscar"), Kind::Standard),
-            Update::New(new) if spanish => (format!("Ya está la {}. RustyManager se descarga y se vuelve a abrir.", new.version), "Actualizar", Kind::Accent),
-            Update::New(new) => (format!("{} is out. RustyManager downloads it and opens again.", new.version), "Update", Kind::Accent),
+            Update::New(new) => (fill(tr("{0} is out. RustyManager downloads it and opens again.", "Ya está la {0}. RustyManager se descarga y se vuelve a abrir."), &[&new.version]), tr("Update", "Actualizar"), Kind::Accent),
             Update::Getting(_) => (tr("Downloading the new version…", "Descargando la versión nueva…").into(), tr("Update", "Actualizar"), Kind::Accent),
             Update::Failed(e) => (format!("{} {e}", tr("It could not be done; nothing has changed.", "No se ha podido; no ha cambiado nada.")), tr("Try again", "Reintentar"), Kind::Standard),
         };
@@ -122,10 +120,10 @@ impl App {
             if let Some(i) = cards::choice(ui, c, Card { title: tr("Background", "Fondo"), ..Default::default() }, &names, MATERIALS.iter().position(|m| *m == self.settings.material).unwrap_or(0)) {
                 self.change(|s| s.material = MATERIALS[i]);
             }
-            const LANGS: [Lang; 3] = [Lang::English, Lang::Spanish, Lang::System];
-            let names = ["English", "Español", tr("Windows' own", "El de Windows")];
-            if let Some(i) = cards::choice(ui, c, Card { title: tr("Language", "Idioma"), ..Default::default() }, &names, LANGS.iter().position(|l| *l == self.settings.lang).unwrap_or(0)) {
-                self.change(|s| s.lang = LANGS[i]);
+            let langs: Vec<Lang> = lang::LANGS.iter().map(|l| l.0).chain([Lang::System]).collect();
+            let names: Vec<&str> = lang::LANGS.iter().map(|l| l.2).chain([tr("Windows' own", "El de Windows")]).collect();
+            if let Some(i) = cards::choice(ui, c, Card { title: tr("Language", "Idioma"), ..Default::default() }, &names, langs.iter().position(|l| *l == self.settings.lang).unwrap_or(0)) {
+                self.change(|s| s.lang = langs[i]);
             }
         }
         if self.group(ui, c, 2, '\u{EA8F}', tr("Notices", "Avisos")) {

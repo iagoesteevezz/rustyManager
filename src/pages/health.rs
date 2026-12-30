@@ -189,10 +189,8 @@ fn summary(ui: &mut Ui, c: &mut Col, bytes: u64, starts: usize, again: &mut bool
         tr("Your PC is fine", "Tu PC está bien").to_string()
     } else if bytes == 0 {
         tr("Nothing to clean", "Nada que limpiar").to_string()
-    } else if lang::spanish() {
-        format!("Puedes liberar {}", size(bytes))
     } else {
-        format!("You can free {}", size(bytes))
+        fill(tr("You can free {0}", "Puedes liberar {0}"), &[&size(bytes)])
     };
     let desc = if clear { tr("Nothing to clean or switch off.", "No hay nada que limpiar ni desactivar.") } else { tr("Choose what you want. Nothing changes until you confirm.", "Elige lo que quieras. Nada cambia hasta que lo confirmes.") };
     let style = Style { size: 18., ..TITLE };
@@ -368,7 +366,7 @@ impl App {
             let starts = found.starts.iter().filter(|s| s.2).count();
             let mut text = String::new();
             if bytes > 0 {
-                text += &if lang::spanish() { format!("Se borran para siempre {}; no van a la Papelera. ", size(bytes)) } else { format!("{} will be deleted for good; they do not go to the Recycle Bin. ", size(bytes)) };
+                text += &fill(tr("{0} will be deleted for good; they do not go to the Recycle Bin. ", "Se borran para siempre {0}; no van a la Papelera. "), &[&size(bytes)]);
             }
             if starts > 0 {
                 text += &format!("{} {}. {}", tr("Will no longer start with Windows:", "Ya no arrancarán con Windows:"), count(starts, ("app", "app"), ("apps", "apps")), tr("You can switch them back on in Startup apps.", "Puedes volver a activarlas en Programas de inicio."));

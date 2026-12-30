@@ -49,11 +49,7 @@ fn value(item: Item, v: u32) -> &'static str {
 
 fn refused(items: &[Item]) -> String {
     let names = items.iter().map(|i| name(*i)).collect::<Vec<_>>().join(", ");
-    if lang::spanish() {
-        format!("Windows no deja cambiar esto desde aquí: {names}. Cámbialo en la configuración de la barra de tareas.")
-    } else {
-        format!("Windows does not let this be changed from here: {names}. Change it in the taskbar settings.")
-    }
+    fill(tr("Windows does not let this be changed from here: {0}. Change it in the taskbar settings.", "Windows no deja cambiar esto desde aquí: {0}. Cámbialo en la configuración de la barra de tareas."), &[&names])
 }
 
 impl App {
@@ -92,11 +88,7 @@ impl App {
         }
         for s in &settings {
             let (now, windows) = (value(s.item, s.now), value(s.item, s.item.windows()));
-            let desc = match (s.changed(), lang::spanish()) {
-                (true, false) => format!("Now: {now}  →  Windows: {windows}"),
-                (true, true) => format!("Ahora: {now}  →  Windows: {windows}"),
-                (false, _) => now.to_string(),
-            };
+            let desc = if s.changed() { fill(tr("Now: {0}  →  Windows: {1}", "Ahora: {0}  →  Windows: {1}"), &[&now, &windows]) } else { now.to_string() };
             let what = Card { title: name(s.item), desc: &desc, ..Default::default() };
             if !s.changed() {
                 let top = c.y;
