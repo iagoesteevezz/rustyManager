@@ -73,9 +73,8 @@ function Drag($x, $y, $x2, $y2) {
 function Wait-Window($class, $s = 10) { $script:w = [IntPtr]::Zero; Until $class { $script:w = [N]::FindWindowW($class, [NullString]::Value); $script:w -ne [IntPtr]::Zero } $s; $script:w }
 
 # The ARM machines start with Windows' first questions about privacy over everything, which take the mouse.
-New-Item -Force 'HKLM:\SOFTWARE\Policies\Microsoft\Windows\OOBE' | Set-ItemProperty -Name DisablePrivacyExperience -Value 1 -Type DWord
 Get-Process WWAHost, UserOOBEBroker, CloudExperienceHost* -ErrorAction SilentlyContinue | % { "closed before starting: $($_.Name)"; $_ | Stop-Process -Force }
-Start-Sleep 3; Screen 'before'
+Start-Sleep 3; Screen 'before'; "windows open: " + ((Get-Process | ? { $_.MainWindowHandle -ne 0 } | % { $_.Name }) -join ', ')
 (New-Object -ComObject Shell.Application).MinimizeAll(); Start-Sleep 1
 $run = 'Software\Microsoft\Windows\CurrentVersion\Run'
 $approved = 'Software\Microsoft\Windows\CurrentVersion\Explorer\StartupApproved'
