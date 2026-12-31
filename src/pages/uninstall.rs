@@ -52,6 +52,7 @@ impl State {
             version: "1.0".into(),
             size: mb << 20,
             date: date.into(),
+            opened: date.into(),
             icon: None,
             command: r"C:\Sample\uninstall.exe".into(),
             folder: None,
@@ -72,6 +73,7 @@ impl State {
             left: Some(Found { app: app("old", "Old Editor", "Sample", 0, ""), ticked: vec![true, false, false, false], items }),
             running: Some(Running { app: app("b", "Music Player", "Sample", 96, "20260214"), job: None, next: f64::MAX, until: 0. }),
             message: Some((Tone::Info, "Sample message".into())),
+            sort: LAST_OPENED,
             ..Default::default()
         }
     }
@@ -86,9 +88,16 @@ fn day(date: &str) -> String {
     }
 }
 
-fn under(a: &Installed) -> String {
+/// Place in the choices of order.
+const LAST_OPENED: usize = 3;
+
+fn under(a: &Installed, sort: usize) -> String {
     let bytes = if a.size > 0 { size(a.size) } else { String::new() };
-    let parts = [bytes, day(&a.date), a.publisher.clone()];
+    let parts = match sort {
+        LAST_OPENED if a.opened.is_empty() => [tr("No record of opening it", "No consta cuándo se abrió").into(), bytes, String::new()],
+        LAST_OPENED => [fill(tr("Last opened {0}", "Abierta por última vez: {0}"), &[&day(&a.opened)]), bytes, String::new()],
+        _ => [bytes, day(&a.date), a.publisher.clone()],
+    };
     parts.into_iter().filter(|p| !p.is_empty()).collect::<Vec<_>>().join("  ·  ")
 }
 
@@ -309,7 +318,7 @@ impl App {
             s.filter = t;
         }
         c.y += h + 8.;
-        let sorts = [tr("Name", "Nombre"), tr("Size", "Tamaño"), tr("Date", "Fecha")];
+        let sorts = [tr("Name", "Nombre"), tr("Size", "Tamaño"), tr("Date", "Fecha"), tr("Use", "Uso")];
         let w = ui.segmented_width(&sorts);
         ui.label = (tr("Sort by", "Ordenar por").into(), String::new());
         if let Some(i) = ui.segmented(id_of(1, "sort"), c.x + w, c.y + h / 2., &sorts, Some(s.sort), true) {
@@ -341,10 +350,14 @@ impl App {
         match s.sort {
             1 => shown.sort_by_key(|a| std::cmp::Reverse(a.size)),
             2 => shown.sort_by(|a, b| b.date.cmp(&a.date)),
+            LAST_OPENED => shown.sort_by_key(|a| (a.opened.is_empty(), &a.opened)),
             _ => shown.sort_by_cached_key(|a| a.name.to_lowercase()),
         }
         if shown.is_empty() {
             return cards::note(ui, c, tr("Nothing here.", "No hay nada aquí."));
+        }
+        if s.sort == LAST_OPENED {
+            cards::note(ui, c, tr("First, those you have not opened for longest. Windows notes what you open from Start, the taskbar or a folder, not what starts by itself.", "Primero, las que llevas más tiempo sin abrir. Windows anota lo que abres desde Inicio, la barra de tareas o una carpeta, no lo que arranca solo."));
         }
         let labels = [tr("Uninstall", "Desinstalar"), tr("Look again", "Comprobar")];
         let act = ui.button_width(labels[0], None).max(ui.button_width(labels[1], None));
@@ -361,7 +374,7 @@ impl App {
             let running = s.running.as_ref().filter(|r| same(&r.app, a));
             let line = match running {
                 Some(r) if r.job.is_some() => tr("Uninstalling…", "Desinstalando…").to_string(),
-                _ => under(a),
+                _ => under(a, s.sort),
             };
             ui.label = Default::default();
             ui.node(id_of(1, ("app row", a.source, &a.key)), rect(c.x, y, c.w - act - 24., row), Role::Text, &format!("{}. {line}", a.name), true, 0);

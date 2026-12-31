@@ -5,6 +5,7 @@
 - **Eight languages:** French, German, Italian, Portuguese (Brazil), Japanese and Simplified Chinese join English and Spanish. Choose it in Settings, or follow the one of Windows.
 - **ARM64:** a version for PCs with an ARM processor, such as those with Snapdragon.
 - **New versions:** a notification and a card in Home tell you when there is one, without having to switch it on. It asks GitHub once a day, or again in an hour if there is no connection. Settings can switch it off.
+- **Uninstall apps** can put first those you have not opened for longest.
 - **Icons** turn blue under the pointer.
 - **Smart boost** keeps out of the way: it waits while something is in full screen, leaves every part of the program in front alone, such as the pages of a browser, and with the memory always full it works once an hour and not every ten minutes.
 
