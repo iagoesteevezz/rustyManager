@@ -172,11 +172,11 @@ Try-It 'tools for the text selected' {
   $o = [N]::FindWindowW('RustyManager.Overlay', [NullString]::Value); if ($o -ne [IntPtr]::Zero) { [void][N]::PostMessageW($o, 0x10, 0, 0) }
   $h = Open tools; Press $h 'Options'; Press $h '*selected*'; Start-Sleep 1; [void]$script:p.CloseMainWindow()
   'sample words to select' | Set-Content "$env:TEMP\words.txt"; Start-Process notepad "$env:TEMP\words.txt"
-  # The one of Windows 11 opens from another process, and has its text lower.
-  Until 'Notepad' { $script:form = Get-Process notepad -ErrorAction SilentlyContinue | ? { $_.MainWindowHandle -ne 0 } | Select-Object -First 1; $script:form }; $line = if ($form.Path -like '*WindowsApps*') { 200 } else { 160 }
+  # The one of Windows 11 opens from another process, and has its text further in.
+  Until 'Notepad' { $script:form = Get-Process notepad -ErrorAction SilentlyContinue | ? { $_.MainWindowHandle -ne 0 } | Select-Object -First 1; $script:form }; $left, $line = if ($form.Path -like '*WindowsApps*') { 118, 200 } else { 112, 160 }
   [void][N]::MoveWindow($form.MainWindowHandle, 100, 100, 600, 400, $true); Start-Sleep 1; Set-Clipboard 'before'
   "      ours: " + ((Get-CimInstance Win32_Process | ? { $_.ExecutablePath -eq $exe } | % { $_.CommandLine -replace '^"[^"]*" ' }) -join ', ')
-  Drag 118 $line 400 $line; Screen 'selecting'
+  Drag $left $line 400 $line; Screen 'selecting'
   $f = Wait-Window 'RustyManager.Float'; Press $f 'Copy'; Until 'the text in the clipboard' { (Get-Clipboard) -like 'sample*' }; "      $(Get-Clipboard)"; $form.Kill()
 }
 # Everything here is an administrator's, and those windows are never touched. Closing one was tried by hand.
