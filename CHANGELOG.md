@@ -3,6 +3,7 @@
 ## Next
 
 - **Eight languages:** French, German, Italian, Portuguese (Brazil), Japanese and Simplified Chinese join English and Spanish. It starts in the language of Windows, and Settings changes it.
+- **ARM64:** a version for PCs with an ARM processor, such as those with Snapdragon.
 
 ## 0.2.0 - 2026-12-31
 

@@ -1,5 +1,5 @@
 # Builds the release on GitHub, so anyone can check where the .exe came from (build provenance).
-# A push to a `release/` branch builds the file. A tag `vX.Y.Z` on that same commit publishes that very file, with the CHANGELOG's notes.
+# A push to a `release/` branch builds the files, for x64 and ARM64. A tag `vX.Y.Z` on that same commit publishes those very files, with the CHANGELOG's notes.
 name: Release
 
 on:
@@ -22,8 +22,6 @@ jobs:
     defaults:
       run:
         shell: bash
-    env:
-      RUSTUP_TOOLCHAIN: stable-x86_64-pc-windows-gnullvm
     steps:
       - uses: actions/checkout@v4
 
@@ -32,9 +30,11 @@ jobs:
       - name: Build
         run: |
           version=$(sed -n 's/^version = "\(.*\)"/\1/p' Cargo.toml | head -1)
-          cargo build --release --locked
           mkdir dist
-          cp target/release/rustymanager.exe "dist/RustyManager-$version-x64.exe"
+          for cpu in x86_64:x64 aarch64:arm64; do
+            cargo build --release --locked --target "${cpu%:*}-pc-windows-gnullvm"
+            cp "target/${cpu%:*}-pc-windows-gnullvm/release/rustymanager.exe" "dist/RustyManager-$version-${cpu#*:}.exe"
+          done
           sha256sum dist/*
 
       - uses: actions/attest-build-provenance@v2

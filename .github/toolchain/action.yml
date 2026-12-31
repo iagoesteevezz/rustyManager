@@ -1,4 +1,4 @@
-# The same as env.sh: Rust and LLVM-MinGW, without Visual Studio.
+# The same as env.sh: Rust and LLVM-MinGW, without Visual Studio. For the processor of the machine, and able to build for both.
 name: Toolchain
 description: Rust with LLVM-MinGW
 runs:
@@ -8,7 +8,9 @@ runs:
       env:
         LLVM_MINGW: "20261215"
       run: |
-        curl -sSfL -o "$RUNNER_TEMP/llvm.zip" "https://github.com/mstorsjo/llvm-mingw/releases/download/$LLVM_MINGW/llvm-mingw-$LLVM_MINGW-ucrt-x86_64.zip"
+        cpu=${{ runner.arch == 'ARM64' && 'aarch64' || 'x86_64' }}
+        curl -sSfL -o "$RUNNER_TEMP/llvm.zip" "https://github.com/mstorsjo/llvm-mingw/releases/download/$LLVM_MINGW/llvm-mingw-$LLVM_MINGW-ucrt-$cpu.zip"
         7z x -y "$RUNNER_TEMP/llvm.zip" -o"$RUNNER_TEMP" > /dev/null
-        cygpath -w "$RUNNER_TEMP/llvm-mingw-$LLVM_MINGW-ucrt-x86_64/bin" >> "$GITHUB_PATH"
-        rustup toolchain install stable-x86_64-pc-windows-gnullvm --profile minimal --component clippy
+        cygpath -w "$RUNNER_TEMP/llvm-mingw-$LLVM_MINGW-ucrt-$cpu/bin" >> "$GITHUB_PATH"
+        rustup toolchain install "stable-$cpu-pc-windows-gnullvm" --profile minimal --component clippy --target x86_64-pc-windows-gnullvm,aarch64-pc-windows-gnullvm
+        echo "RUSTUP_TOOLCHAIN=stable-$cpu-pc-windows-gnullvm" >> "$GITHUB_ENV"
