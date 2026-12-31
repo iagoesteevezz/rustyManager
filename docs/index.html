@@ -1,0 +1,132 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>RustyManager: an alternative to Microsoft PC Manager, written in Rust</title>
+<meta name="description" content="An alternative to Microsoft PC Manager, written in Rust: clean the disk, free memory, manage apps and watch over Windows 11 from one 1.9 MB program that waits next to the clock with 2.1 MB of memory.">
+<meta name="theme-color" content="#2348e8">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="RustyManager">
+<meta property="og:title" content="RustyManager: an alternative to Microsoft PC Manager, written in Rust">
+<meta property="og:description" content="Cleaning, memory, apps, startup and protection in 2.1 MB of memory. Free and open source, for Windows 11.">
+<meta property="og:url" content="https://rustymanager.iagoestevez.com/">
+<meta property="og:image" content="https://rustymanager.iagoestevez.com/site/share.jpg?v=2">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="canonical" href="https://rustymanager.iagoestevez.com/">
+<link rel="alternate" hreflang="en" href="https://rustymanager.iagoestevez.com/">
+<link rel="alternate" hreflang="es" href="https://rustymanager.iagoestevez.com/?lang=es">
+<link rel="alternate" hreflang="fr" href="https://rustymanager.iagoestevez.com/?lang=fr">
+<link rel="alternate" hreflang="de" href="https://rustymanager.iagoestevez.com/?lang=de">
+<link rel="alternate" hreflang="it" href="https://rustymanager.iagoestevez.com/?lang=it">
+<link rel="alternate" hreflang="pt-BR" href="https://rustymanager.iagoestevez.com/?lang=pt-BR">
+<link rel="alternate" hreflang="ja" href="https://rustymanager.iagoestevez.com/?lang=ja">
+<link rel="alternate" hreflang="zh-CN" href="https://rustymanager.iagoestevez.com/?lang=zh-CN">
+<link rel="icon" href="favicon.ico" sizes="48x48">
+<link rel="icon" href="site/logo.svg" type="image/svg+xml">
+<link rel="preload" href="site/unbounded.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="site/style.css?v=4">
+</head>
+<body>
+<a class="skip" href="#memory" data-t="skip">Skip to content</a>
+
+<header class="hero">
+  <canvas id="sky" aria-hidden="true"></canvas>
+  <nav>
+    <a class="brand" href="./"><img src="site/logo.svg" width="34" height="34" alt="">RustyManager</a>
+    <a class="wide" href="#memory" data-t="nav_memory">Memory</a>
+    <a class="wide" href="#tools" data-t="nav_tools">What it does</a>
+    <a class="wide" href="#install" data-t="nav_install">Install</a>
+    <a class="wide" href="https://github.com/iagoesteevezz/rustyManager">GitHub</a>
+    <div id="lang">
+      <button type="button" aria-expanded="false" aria-controls="langs"><span>English</span></button>
+      <div id="langs">
+        <button type="button" lang="en">English</button>
+        <button type="button" lang="es">Español</button>
+        <button type="button" lang="fr">Français</button>
+        <button type="button" lang="de">Deutsch</button>
+        <button type="button" lang="it">Italiano</button>
+        <button type="button" lang="pt-BR">Português</button>
+        <button type="button" lang="ja">日本語</button>
+        <button type="button" lang="zh-CN">简体中文</button>
+      </div>
+    </div>
+  </nav>
+  <div class="pitch">
+    <h1 data-t="h1">Your PC, looked after in 2.1&nbsp;MB.</h1>
+    <p data-t="pitch">RustyManager is an alternative to Microsoft PC Manager, written in Rust. It cleans the disk, frees memory, manages apps and watches over startup and protection. The rest of the time it waits next to the clock.</p>
+    <div class="go">
+      <a class="button" href="https://github.com/iagoesteevezz/rustyManager/releases/latest" data-t="download">Download for Windows</a>
+      <a class="button ghost" href="https://github.com/iagoesteevezz/rustyManager" data-t="star">Star on GitHub</a>
+    </div>
+    <small data-t="free">Free and open source. 64-bit Windows&nbsp;11.</small>
+  </div>
+  <p class="hint" data-t="hint">The rocket follows your pointer. Click for a boost.</p>
+</header>
+
+<main>
+<section id="memory" class="memory cloud">
+  <div class="words">
+    <h2 data-t="mem_h">This rocket is 2.1&nbsp;MB.</h2>
+    <p data-t="mem_1">It is all the private memory RustyManager uses while it waits. The fleet is Microsoft PC Manager doing the same: 241&nbsp;MB in three processes, 115 rockets like this one.</p>
+    <p data-t="mem_2">On disk it is one file of 1.9&nbsp;MB, against 207&nbsp;MB.</p>
+    <p class="note" data-t="mem_note">Measured at the same time on one Windows 11 PC, with no window open and RustyManager's automatic features off. PC Manager 3.23.5.</p>
+  </div>
+  <div class="fleets" role="img" aria-label="RustyManager: 1 rocket. PC Manager: 115 rockets." data-t-label="fleets">
+    <div class="one"><i></i><b>RustyManager</b></div>
+    <div class="many"><div id="fleet"></div><b>PC Manager</b></div>
+  </div>
+</section>
+
+<section id="tools" class="tools cloud">
+  <h2 data-t="tools_h">Everything a PC needs now and then</h2>
+  <div class="shelf">
+    <div id="groups"></div>
+    <div id="stage" aria-hidden="true"></div>
+  </div>
+</section>
+
+<section id="care" class="care">
+  <img data-shot="health" width="570" height="830" loading="lazy" alt="Health check, with sample data: what can be freed and what is ticked" data-t-alt="health_alt">
+  <div>
+    <h2 data-t="care_h">It looks. You decide.</h2>
+    <dl>
+      <div><dt data-t="c1">You see it before it goes</dt><dd data-t="c1p">Health check and Deep cleanup show what can be deleted and how big it is. Nothing goes until you confirm.</dd></div>
+      <div><dt data-t="c2">Your files go to the Recycle Bin</dt><dd data-t="c2p">Large files, duplicates and downloads can be brought back from there.</dd></div>
+      <div><dt data-t="c3">Startup apps are switched off, not removed</dt><dd data-t="c3p">It uses the same switch as Task Manager, so you can turn them on again from either.</dd></div>
+      <div><dt data-t="c4">Windows is left alone</dt><dd data-t="c4p">It never offers to close Windows' own processes, and asks for an administrator only when an action needs one.</dd></div>
+      <div><dt data-t="c5">Plain words about memory</dt><dd data-t="c5p">Boost deletes old temporary files and takes back memory that apps are not using. Apps ask for it again when they need it, and RustyManager tells you so the first time.</dd></div>
+    </dl>
+  </div>
+</section>
+
+<section id="install" class="install cloud">
+  <div>
+    <h2 data-t="install_h">One file. It lands next to the clock.</h2>
+    <ol>
+      <li data-t="step_1">Download <code>RustyManager-…-x64.exe</code> from the latest release.</li>
+      <li data-t="step_2">Open it. There is nothing to install, and it does not ask for an administrator.</li>
+      <li data-t="step_3">To have it there every day, turn on starting with Windows in Settings. New versions install from there too.</li>
+    </ol>
+    <a class="button" href="https://github.com/iagoesteevezz/rustyManager/releases/latest" data-t="download">Download for Windows</a>
+    <p class="note" data-t="warn">Windows may warn you about a new download: <b>More info › Run anyway</b>. No account, no ads, no telemetry.</p>
+  </div>
+  <div class="desk" aria-hidden="true">
+    <img data-shot="home" width="570" height="830" loading="lazy" alt="">
+    <div class="bar"><svg viewBox="0 0 12 8" width="12"><path d="m1.5 6.5 4.5-4.5 4.5 4.5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg><img class="lander" src="site/logo.svg" width="26" height="26" alt=""><span id="clock"></span></div>
+  </div>
+</section>
+</main>
+
+<footer>
+  <a href="https://github.com/iagoesteevezz/rustyManager" data-t="source">Source code</a>
+  <a href="https://github.com/iagoesteevezz/rustyManager/issues/new/choose" data-t="bug">Report a bug</a>
+  <a href="https://github.com/sponsors/iagoesteevezz" data-t="sponsor">Sponsor</a>
+  <a href="https://buymeacoffee.com/iagoestevez" data-t="coffee">Buy me a coffee</a>
+  <a href="https://toysrust.iagoestevez.com/">ToysRust</a>
+  <p data-t="legal">MIT license. RustyManager is an independent project, not affiliated with Microsoft. Windows and PC Manager are trademarks of Microsoft. The pictures show sample data.</p>
+</footer>
+<script src="site/lang.js?v=5"></script>
+<script src="site/main.js?v=5"></script>
+</body>
+</html>

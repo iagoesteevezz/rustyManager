@@ -1,0 +1,19 @@
+name: Idea
+description: Something new, or a better way to do something.
+labels: [enhancement]
+body:
+  - type: markdown
+    attributes:
+      value: "Thanks! **Write in the language you prefer.** Issues are public: leave out names, emails and anything private, also in pictures."
+  - type: textarea
+    id: need
+    attributes:
+      label: What would you like to do?
+      description: The situation you are in, and what gets in your way today.
+    validations:
+      required: true
+  - type: textarea
+    id: idea
+    attributes:
+      label: How would it work?
+      description: As you imagine it. A drawing is fine.

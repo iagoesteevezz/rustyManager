@@ -27,7 +27,7 @@ pub struct State {
     updates: Option<Updates>,
     reading_updates: Option<Job<Updates>>,
     scanning: Option<(Job<Option<ScanEnd>>, Arc<AtomicBool>)>,
-    scanned: Option<ScanEnd>,
+    pub(super) scanned: Option<ScanEnd>,
     adapter: Option<Option<Adapter>>,
     reading_adapter: Option<Job<Option<Adapter>>>,
     checking: Option<Job<Checked>>,

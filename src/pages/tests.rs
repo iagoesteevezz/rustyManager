@@ -393,6 +393,35 @@ pub(super) mod capture {
         thread.join().unwrap();
     }
 
+    /// The pictures of the web page, with made-up data: `target/captures/site-*`.
+    #[test]
+    #[ignore = "needs a desktop: opens windows off screen"]
+    fn capture_for_the_site() {
+        let dir = sys::test_dir("capture-site");
+        let icon = crate::app::icon(25).and_then(sys::icon_pixels).unwrap();
+        for lang in [Lang::English, Lang::Spanish] {
+            std::thread::scope(|scope| {
+                for page in [Page::Home, Page::Health, Page::Storage, Page::Cleanup, Page::Processes, Page::Protection, Page::Tools] {
+                    let (dir, icon) = (dir.clone(), icon.clone());
+                    scope.spawn(move || {
+                        shot(format!("site-{}-{}", page.word(), if lang == Lang::Spanish { "es" } else { "en" }), PANEL, false, move |mode| {
+                            let mut app = sample(&dir, lang);
+                            app.settings.theme = mode;
+                            app.page = page;
+                            app.logo = Some(Image { size: icon.0, pixels: std::rc::Rc::new(icon.1) });
+                            // Only takes away the mark of the test folder: nothing is pressed here.
+                            app.world.sandbox = None;
+                            app.protection.scanned = None;
+                            app.processes.programs.retain(|p| p.name.len() < 20);
+                            Box::new(app)
+                        })
+                    });
+                }
+            });
+        }
+        fs::remove_dir_all(dir).unwrap();
+    }
+
     #[test]
     #[ignore = "needs a desktop: opens windows off screen"]
     fn capture() {

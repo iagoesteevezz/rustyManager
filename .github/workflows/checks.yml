@@ -1,9 +1,11 @@
-# Every branch: the tests, and the program used for real on a machine that is thrown away afterwards.
+# Every branch, main and pull requests: the tests, and the program used for real on a machine that is thrown away afterwards.
 name: Checks
 
 on:
   push:
-    branches: ["feature/**", "fix/**", "release/**"]
+    branches: [main, "feature/**", "fix/**", "release/**"]
+  # Never pull_request_target: this runs what the pull request brings, so it must have no secrets and no write access.
+  pull_request:
 
 permissions:
   contents: read

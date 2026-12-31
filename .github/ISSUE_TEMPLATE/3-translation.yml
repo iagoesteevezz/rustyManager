@@ -1,0 +1,25 @@
+name: Translation
+description: A text of the program, the web page or the README is wrong, sounds odd or is cut.
+labels: [translation]
+body:
+  - type: markdown
+    attributes:
+      value: "Thanks! **Write in the language you prefer.** Issues are public: leave out names, emails and anything private, also in pictures."
+  - type: dropdown
+    id: language
+    attributes:
+      label: Language
+      options: [English, Español, Français, Deutsch, Italiano, Português (Brasil), 日本語, 简体中文, A new one]
+    validations:
+      required: true
+  - type: textarea
+    id: text
+    attributes:
+      label: Which text, and where is it?
+      description: Copy it as it is now, or add a picture.
+    validations:
+      required: true
+  - type: textarea
+    id: better
+    attributes:
+      label: What should it say?

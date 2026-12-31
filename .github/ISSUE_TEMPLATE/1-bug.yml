@@ -1,0 +1,52 @@
+name: Something doesn't work
+description: A function fails, does nothing, or does something you did not expect.
+labels: [bug]
+body:
+  - type: markdown
+    attributes:
+      value: "Thanks! **Write in the language you prefer.** Issues are public: leave out names, emails and anything private, also in pictures."
+  - type: dropdown
+    id: where
+    attributes:
+      label: Where does it happen?
+      multiple: true
+      options:
+        - Home, Boost or Health check
+        - Protection
+        - Storage and cleanup
+        - Processes, startup apps or uninstalling
+        - Tools
+        - Settings
+        - The icon next to the clock
+        - Installing or updating
+        - Something else
+    validations:
+      required: true
+  - type: textarea
+    id: what
+    attributes:
+      label: What happens?
+      description: And what did you expect? A picture helps a lot; drag it here.
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: How can we see it too?
+      placeholder: |
+        1. Open …
+        2. Press …
+    validations:
+      required: true
+  - type: input
+    id: version
+    attributes:
+      label: RustyManager version
+      description: It is at the top of Settings.
+    validations:
+      required: true
+  - type: textarea
+    id: more
+    attributes:
+      label: Anything else? (optional)
+      description: What `%LOCALAPPDATA%\RustyManager\errors.log` says, without private paths or names.
