@@ -14,7 +14,7 @@
 
 <h1 align="center">Votre PC, bien entretenu en 2,1&nbsp;Mo.</h1>
 
-<p align="center"><b>Microsoft PC Manager, réécrit en Rust pour n’utiliser qu’une fraction de la mémoire.</b></p>
+<p align="center"><b>Une alternative à Microsoft PC Manager, écrite en Rust pour n’utiliser qu’une fraction de la mémoire.</b></p>
 
 <p align="center">Il nettoie le disque, libère de la mémoire, gère les applis et surveille le démarrage et la protection. Le reste du temps, il attend à côté de l’horloge.</p>
 

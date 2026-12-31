@@ -4,7 +4,7 @@ const TEXT = {
   es: {
     skip: "Saltar al contenido", nav_memory: "Memoria", nav_tools: "Qué hace", nav_install: "Instalar",
     h1: "Tu PC, a punto con 2,1&nbsp;MB.",
-    pitch: "RustyManager es Microsoft PC Manager reescrito en Rust. Limpia el disco, libera memoria, gestiona las apps y vigila el arranque y la protección. El resto del tiempo espera junto al reloj.",
+    pitch: "RustyManager es una alternativa a Microsoft PC Manager, escrita en Rust. Limpia el disco, libera memoria, gestiona las apps y vigila el arranque y la protección. El resto del tiempo espera junto al reloj.",
     download: "Descargar para Windows", star: "Estrella en GitHub", free: "Gratis y de código abierto. Windows&nbsp;11 de 64 bits.",
     hint: "El cohete sigue tu puntero. Haz clic para darle impulso.",
     mem_h: "Este cohete son 2,1&nbsp;MB.",
@@ -38,7 +38,7 @@ const TEXT = {
   fr: {
     skip: "Aller au contenu", nav_memory: "Mémoire", nav_tools: "Fonctions", nav_install: "Installer",
     h1: "Votre PC, bien entretenu en 2,1&nbsp;Mo.",
-    pitch: "RustyManager, c’est Microsoft PC Manager réécrit en Rust. Il nettoie le disque, libère de la mémoire, gère les applis et surveille le démarrage et la protection. Le reste du temps, il attend à côté de l’horloge.",
+    pitch: "RustyManager est une alternative à Microsoft PC Manager, écrite en Rust. Il nettoie le disque, libère de la mémoire, gère les applis et surveille le démarrage et la protection. Le reste du temps, il attend à côté de l’horloge.",
     download: "Télécharger pour Windows", star: "Étoile sur GitHub", free: "Gratuit et open source. Windows&nbsp;11 64 bits.",
     hint: "La fusée suit votre pointeur. Cliquez pour l’accélérer.",
     mem_h: "Cette fusée pèse 2,1&nbsp;Mo.",
@@ -72,7 +72,7 @@ const TEXT = {
   de: {
     skip: "Zum Inhalt springen", nav_memory: "Speicher", nav_tools: "Funktionen", nav_install: "Installieren",
     h1: "Dein PC, gepflegt mit 2,1&nbsp;MB.",
-    pitch: "RustyManager ist Microsoft PC Manager, neu geschrieben in Rust. Es räumt die Festplatte auf, gibt Arbeitsspeicher frei, verwaltet Apps und behält Autostart und Schutz im Blick. Sonst wartet es neben der Uhr.",
+    pitch: "RustyManager ist eine Alternative zu Microsoft PC Manager, geschrieben in Rust. Es räumt die Festplatte auf, gibt Arbeitsspeicher frei, verwaltet Apps und behält Autostart und Schutz im Blick. Sonst wartet es neben der Uhr.",
     download: "Für Windows laden", star: "Stern auf GitHub", free: "Kostenlos und Open Source. Windows&nbsp;11, 64&nbsp;Bit.",
     hint: "Die Rakete folgt deinem Zeiger. Ein Klick gibt Schub.",
     mem_h: "Diese Rakete sind 2,1&nbsp;MB.",
@@ -106,7 +106,7 @@ const TEXT = {
   it: {
     skip: "Vai al contenuto", nav_memory: "Memoria", nav_tools: "Cosa fa", nav_install: "Installa",
     h1: "Il tuo PC, in ordine con 2,1&nbsp;MB.",
-    pitch: "RustyManager è Microsoft PC Manager riscritto in Rust. Pulisce il disco, libera memoria, gestisce le app e tiene d’occhio avvio e protezione. Per il resto del tempo aspetta accanto all’orologio.",
+    pitch: "RustyManager è un’alternativa a Microsoft PC Manager, scritta in Rust. Pulisce il disco, libera memoria, gestisce le app e tiene d’occhio avvio e protezione. Per il resto del tempo aspetta accanto all’orologio.",
     download: "Scarica per Windows", star: "Stella su GitHub", free: "Gratis e open source. Windows&nbsp;11 a 64 bit.",
     hint: "Il razzo segue il puntatore. Fai clic per dargli la spinta.",
     mem_h: "Questo razzo è 2,1&nbsp;MB.",
@@ -140,7 +140,7 @@ const TEXT = {
   "pt-BR": {
     skip: "Ir para o conteúdo", nav_memory: "Memória", nav_tools: "O que faz", nav_install: "Instalar",
     h1: "Seu PC bem cuidado, com 2,1&nbsp;MB.",
-    pitch: "O RustyManager é o Microsoft PC Manager reescrito em Rust. Ele limpa o disco, libera memória, gerencia os apps e fica de olho na inicialização e na proteção. No resto do tempo, espera ao lado do relógio.",
+    pitch: "O RustyManager é uma alternativa ao Microsoft PC Manager, escrita em Rust. Ele limpa o disco, libera memória, gerencia os apps e fica de olho na inicialização e na proteção. No resto do tempo, espera ao lado do relógio.",
     download: "Baixar para Windows", star: "Estrela no GitHub", free: "Grátis e de código aberto. Windows&nbsp;11 de 64 bits.",
     hint: "O foguete segue o ponteiro. Clique para dar um impulso.",
     mem_h: "Este foguete tem 2,1&nbsp;MB.",
@@ -174,7 +174,7 @@ const TEXT = {
   ja: {
     skip: "本文へ移動", nav_memory: "メモリ", nav_tools: "できること", nav_install: "インストール",
     h1: "PC の手入れを、2.1&nbsp;MB で。",
-    pitch: "RustyManager は、Microsoft PC Manager を Rust で書き直したものです。ディスクの掃除、メモリの解放、アプリの管理、スタートアップと保護の確認をまとめて行います。普段は時計の横で待っています。",
+    pitch: "RustyManager は、Rust で書かれた、Microsoft PC Manager の代わりになるアプリです。ディスクの掃除、メモリの解放、アプリの管理、スタートアップと保護の確認をまとめて行います。普段は時計の横で待っています。",
     download: "Windows 版をダウンロード", star: "GitHub でスター", free: "無料のオープンソース。64 ビット版 Windows&nbsp;11 用。",
     hint: "ロケットはポインターを追いかけます。クリックで加速します。",
     mem_h: "このロケットは 2.1&nbsp;MB。",
@@ -208,7 +208,7 @@ const TEXT = {
   "zh-CN": {
     skip: "跳到正文", nav_memory: "内存", nav_tools: "功能", nav_install: "安装",
     h1: "照看你的电脑，只需 2.1&nbsp;MB。",
-    pitch: "RustyManager 是用 Rust 重写的 Microsoft PC Manager。它清理磁盘、释放内存、管理应用，并留意启动项和安全防护。其余时间，它就在时钟旁边待命。",
+    pitch: "RustyManager 是用 Rust 编写的 Microsoft PC Manager 替代品。它清理磁盘、释放内存、管理应用，并留意启动项和安全防护。其余时间，它就在时钟旁边待命。",
     download: "下载 Windows 版", star: "在 GitHub 加星", free: "免费开源。适用于 64 位 Windows&nbsp;11。",
     hint: "火箭会跟随你的指针。点击即可加速。",
     mem_h: "这枚火箭是 2.1&nbsp;MB。",

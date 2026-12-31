@@ -14,7 +14,7 @@
 
 <h1 align="center">Dein PC, gepflegt mit 2,1&nbsp;MB.</h1>
 
-<p align="center"><b>Microsoft PC Manager, neu geschrieben in Rust, mit einem Bruchteil des Arbeitsspeichers.</b></p>
+<p align="center"><b>Eine Alternative zu Microsoft PC Manager, geschrieben in Rust, mit einem Bruchteil des Arbeitsspeichers.</b></p>
 
 <p align="center">Es räumt die Festplatte auf, gibt Arbeitsspeicher frei, verwaltet Apps und behält Autostart und Schutz im Blick. Sonst wartet es neben der Uhr.</p>
 

@@ -14,7 +14,7 @@
 
 <h1 align="center">PC の手入れを、2.1&nbsp;MB で。</h1>
 
-<p align="center"><b>Microsoft PC Manager を Rust で書き直し、メモリ使用量をごくわずかに。</b></p>
+<p align="center"><b>Microsoft PC Manager の代わりに。Rust で書かれ、メモリ使用量はごくわずか。</b></p>
 
 <p align="center">ディスクの掃除、メモリの解放、アプリの管理、スタートアップと保護の確認をまとめて行います。普段は時計の横で待っています。</p>
 

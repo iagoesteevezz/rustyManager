@@ -14,7 +14,7 @@
 
 <h1 align="center">Tu PC, a punto con 2,1&nbsp;MB.</h1>
 
-<p align="center"><b>Microsoft PC Manager, reescrito en Rust para gastar una mínima parte de la memoria.</b></p>
+<p align="center"><b>Una alternativa a Microsoft PC Manager, escrita en Rust para gastar una mínima parte de la memoria.</b></p>
 
 <p align="center">Limpia el disco, libera memoria, gestiona las apps y vigila el arranque y la protección. El resto del tiempo espera junto al reloj.</p>
 

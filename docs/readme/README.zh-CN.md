@@ -14,7 +14,7 @@
 
 <h1 align="center">照看你的电脑，只需 2.1&nbsp;MB。</h1>
 
-<p align="center"><b>用 Rust 重写的 Microsoft PC Manager，只占用极少的内存。</b></p>
+<p align="center"><b>用 Rust 编写的 Microsoft PC Manager 替代品，只占用极少的内存。</b></p>
 
 <p align="center">它清理磁盘、释放内存、管理应用，并留意启动项和安全防护。其余时间，它就在时钟旁边待命。</p>
 

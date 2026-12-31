@@ -14,7 +14,7 @@
 
 <h1 align="center">Your PC, looked after in 2.1&nbsp;MB.</h1>
 
-<p align="center"><b>Microsoft PC Manager, rewritten in Rust to use a fraction of the memory.</b></p>
+<p align="center"><b>An alternative to Microsoft PC Manager, written in Rust to use a fraction of the memory.</b></p>
 
 <p align="center">It cleans the disk, frees memory, manages apps and watches over startup and protection. The rest of the time it waits next to the clock.</p>
 
