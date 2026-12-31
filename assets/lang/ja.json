@@ -317,7 +317,7 @@
  "Restore": "復元",
  "Router answers": "ルーターが応答する",
  "Running now": "実行中",
- "RustyManager does not collect anything. It uses the Internet only when you ask: to look for new versions, check the network, measure the speed, open a page, and search or translate text, which goes to DuckDuckGo or Google. What you choose is kept in a folder of yours.": "RustyManager は何も収集しません。インターネットを使うのは、新しいバージョンの確認、ネットワークの確認、速度の測定、ページを開くとき、文字の検索や翻訳（DuckDuckGo または Google に送信）を頼まれたときだけです。選んだ内容は、あなたのフォルダーに保存されます。",
+ "RustyManager does not collect anything. Once a day it asks GitHub for a new version, unless you switch that off in General. For the rest it uses the Internet only when you ask: to check the network, measure the speed, open a page, and search or translate text, which goes to DuckDuckGo or Google. What you choose is kept in a folder of yours.": "RustyManager は何も収集しません。1 日 1 回、新しいバージョンがあるか GitHub に確認します（「全般」でオフにできます）。それ以外でインターネットを使うのは、ネットワークの確認、速度の測定、ページを開くとき、文字の検索や翻訳（DuckDuckGo または Google に送信）を頼まれたときだけです。選んだ内容は、あなたのフォルダーに保存されます。",
  "RustyManager: text": "RustyManager：文字",
  "Save": "保存",
  "Save the picture": "画像を保存",

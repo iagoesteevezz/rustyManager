@@ -27,6 +27,8 @@ pub const WM_RELOAD: u32 = WM_APP + 3;
 const T_BOOST: usize = 1;
 const T_UPDATE: usize = 2;
 const DAY: u32 = 86_400_000;
+/// Until it asks again if GitHub did not answer: when Windows starts there may be no connection yet.
+const HOUR: u32 = 3_600_000;
 /// Memory in use from which Smart boost works, and time between looks.
 const BUSY: u32 = 80;
 const LOOK_EVERY: u32 = 60_000;
@@ -37,6 +39,8 @@ const MUCH: u64 = 1 << 30;
 enum Told {
     News(News),
     Boosted(boost::Done),
+    /// GitHub did not answer about new versions.
+    NoAnswer,
 }
 
 struct Tray {
@@ -103,7 +107,6 @@ impl Tray {
         if updates != self.updates {
             self.updates = updates;
             if updates {
-                unsafe { SetTimer(Some(hwnd), T_UPDATE, DAY, None) };
                 self.ask_version(hwnd);
             } else {
                 let _ = unsafe { KillTimer(Some(hwnd), T_UPDATE) };
@@ -125,13 +128,16 @@ impl Tray {
     }
 
     fn ask_version(&self, hwnd: HWND) {
+        unsafe { SetTimer(Some(hwnd), T_UPDATE, DAY, None) };
         let (tell, window) = (self.tell.clone(), hwnd.0 as isize);
         std::thread::spawn(move || {
-            // Without a connection it asks again tomorrow.
-            if let Ok(Some(new)) = update::check() {
-                let _ = tell.send(Told::News(News::Update(new.version)));
-                let _ = unsafe { PostMessageW(Some(HWND(window as _)), WM_NEWS, WPARAM(0), LPARAM(0)) };
-            }
+            let told = match update::ask() {
+                Ok(None) => return,
+                Ok(Some(new)) => Told::News(News::Update(new)),
+                Err(_) => Told::NoAnswer,
+            };
+            let _ = tell.send(told);
+            let _ = unsafe { PostMessageW(Some(HWND(window as _)), WM_NEWS, WPARAM(0), LPARAM(0)) };
         });
     }
 
@@ -167,6 +173,9 @@ impl Tray {
                         self.icon(hwnd, NIM_MODIFY, Some((tr("Smart boost has finished", "El impulso automático ha terminado"), &text)));
                     }
                 }
+                // It may have been switched off meanwhile.
+                Told::NoAnswer if self.updates => drop(unsafe { SetTimer(Some(hwnd), T_UPDATE, HOUR, None) }),
+                Told::NoAnswer => {}
                 Told::News(News::Update(v)) if self.offered.as_ref() == Some(&v) => {}
                 Told::News(news) => {
                     if let News::Update(v) = &news {

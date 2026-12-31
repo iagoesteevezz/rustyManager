@@ -317,7 +317,7 @@
  "Restore": "Restaurar",
  "Router answers": "O roteador responde",
  "Running now": "Em execução",
- "RustyManager does not collect anything. It uses the Internet only when you ask: to look for new versions, check the network, measure the speed, open a page, and search or translate text, which goes to DuckDuckGo or Google. What you choose is kept in a folder of yours.": "O RustyManager não coleta nada. Só usa a Internet quando você pede: para procurar versões novas, verificar a rede, medir a velocidade, abrir uma página e pesquisar ou traduzir um texto, que vai para o DuckDuckGo ou o Google. O que você escolhe fica em uma pasta sua.",
+ "RustyManager does not collect anything. Once a day it asks GitHub for a new version, unless you switch that off in General. For the rest it uses the Internet only when you ask: to check the network, measure the speed, open a page, and search or translate text, which goes to DuckDuckGo or Google. What you choose is kept in a folder of yours.": "O RustyManager não coleta nada. Uma vez por dia, pergunta ao GitHub se há uma versão nova, a menos que você desative isso em Geral. No resto, só usa a Internet quando você pede: para verificar a rede, medir a velocidade, abrir uma página e pesquisar ou traduzir um texto, que vai para o DuckDuckGo ou o Google. O que você escolhe fica em uma pasta sua.",
  "RustyManager: text": "RustyManager: texto",
  "Save": "Salvar",
  "Save the picture": "Salvar a imagem",

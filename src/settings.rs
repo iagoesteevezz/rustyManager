@@ -23,10 +23,11 @@ pub struct Settings {
     pub checked: u64,
 }
 
-/// Name in the file and default. What works by itself is off until the user asks for it.
+/// Name in the file and default. What works by itself is off until the user asks for it, except telling of new versions.
+/// 0.2.0 wrote `check_updates` as off for everyone, so that name no longer says what the user chose.
 const FLAGS: [(&str, bool); 10] = [
     ("smart_boost", false), ("usage", false), ("block_popups", false), ("toolbar", false),
-    ("remind_documents", false), ("remind_leftovers", false), ("boost_explained", false), ("select_toolbar", false), ("capture_key", false), ("check_updates", false),
+    ("remind_documents", false), ("remind_leftovers", false), ("boost_explained", false), ("select_toolbar", false), ("capture_key", false), ("tell_updates", true),
 ];
 
 /// Places in `Settings::flags`.
@@ -146,6 +147,10 @@ mod tests {
         new.save(&dir).unwrap();
         assert_eq!(Settings::load(&dir), new);
         assert_eq!(read(&path(&dir)).unwrap()["future"], 1);
+        for (file, told) in [(r#"{"check_updates": false}"#, true), (r#"{"tell_updates": false}"#, false)] {
+            fs::write(path(&dir), file).unwrap();
+            assert_eq!(Settings::load(&dir).on(Flag::CheckUpdates), told, "{file}");
+        }
         fs::write(path(&dir), "{\"half").unwrap();
         new.save(&dir).unwrap();
         assert_eq!(Settings::load(&dir), new);

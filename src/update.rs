@@ -2,7 +2,7 @@
 //! place, so its shortcut and its start with Windows keep working.
 use crate::{files, http, pages::REPOSITORY, sys};
 use serde_json::Value;
-use std::{fs, io, path::{Path, PathBuf}};
+use std::{fs, io::{self, Write}, path::{Path, PathBuf}};
 
 /// A version newer than this one.
 #[derive(Clone, PartialEq, Debug)]
@@ -52,6 +52,31 @@ pub fn check() -> Result<Option<Release>, String> {
     let path = REPOSITORY.replace("https://github.com", "/repos") + "/releases/latest";
     let answer = http::get("api.github.com", &path, 1 << 20).map_err(|e| e.to_string())?;
     judge(&String::from_utf8_lossy(&answer), env!("CARGO_PKG_VERSION"))
+}
+
+/// The argument of the process that only asks.
+pub const ASK: &str = "--new-version";
+
+/// What that process does: prints the newer version, if there is one.
+pub fn answer() -> i32 {
+    match check() {
+        Ok(new) => {
+            let _ = write!(io::stdout(), "{}", new.map_or_else(String::new, |n| n.version));
+            0
+        }
+        Err(_) => 1,
+    }
+}
+
+/// Asks from another process, as what Windows loads for HTTPS stays in memory: over 1 MB. `Err` if there was no answer. Blocks.
+pub fn ask() -> io::Result<Option<String>> {
+    let done = std::env::current_exe().and_then(|exe| std::process::Command::new(exe).arg(ASK).output())?;
+    told(done.status.success(), &done.stdout)
+}
+
+fn told(answered: bool, version: &[u8]) -> io::Result<Option<String>> {
+    let version = String::from_utf8_lossy(version);
+    if answered { Ok(numbers(&version).map(|_| version.into_owned())) } else { Err(io::Error::other("no answer")) }
 }
 
 /// Downloads it and puts it in the place of `exe`, which may be running. Blocks.
@@ -108,6 +133,13 @@ mod tests {
             assert!(judge(&answer(tag, name, digest), "0.9.1").is_err(), "{tag} {name} {digest}");
         }
         assert!(judge(r#"{"message": "rate limit"}"#, "0.9.1").is_err());
+    }
+
+    #[test]
+    fn the_other_process_tells_a_version_nothing_or_no_answer() {
+        assert_eq!(told(true, b"0.10.0").unwrap(), Some("0.10.0".into()));
+        assert_eq!(told(true, b"").unwrap(), None);
+        assert!(told(false, b"").is_err());
     }
 
     #[test]

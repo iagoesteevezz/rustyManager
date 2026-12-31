@@ -317,7 +317,7 @@
  "Restore": "还原",
  "Router answers": "路由器有响应",
  "Running now": "正在运行",
- "RustyManager does not collect anything. It uses the Internet only when you ask: to look for new versions, check the network, measure the speed, open a page, and search or translate text, which goes to DuckDuckGo or Google. What you choose is kept in a folder of yours.": "RustyManager 不收集任何信息。只有在你要求时才使用互联网：查找新版本、检查网络、测量网速、打开网页，以及搜索或翻译文字（会发送到 DuckDuckGo 或 Google）。你的选择保存在你自己的文件夹中。",
+ "RustyManager does not collect anything. Once a day it asks GitHub for a new version, unless you switch that off in General. For the rest it uses the Internet only when you ask: to check the network, measure the speed, open a page, and search or translate text, which goes to DuckDuckGo or Google. What you choose is kept in a folder of yours.": "RustyManager 不收集任何信息。每天向 GitHub 查询一次是否有新版本，可在“常规”中关闭。除此之外，只有在你要求时才使用互联网：检查网络、测量网速、打开网页，以及搜索或翻译文字（会发送到 DuckDuckGo 或 Google）。你的选择保存在你自己的文件夹中。",
  "RustyManager: text": "RustyManager：文字",
  "Save": "保存",
  "Save the picture": "保存图片",
