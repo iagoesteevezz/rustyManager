@@ -422,18 +422,26 @@ fn description(path: PCWSTR) -> Option<String> {
     }
 }
 
+/// Whether a process is of a program in front: a browser, for one, has a process for each page.
+fn in_front(pid: u32, path: Option<&Path>, front: &[(u32, Option<PathBuf>)]) -> bool {
+    front.iter().any(|(p, program)| *p == pid || program.is_some() && program.as_deref() == path)
+}
+
 /// Asks Windows to take from the user's programs the memory they are not using now, except from the one in front.
 /// Returns the bytes given back. `only_under` limits it to programs inside a folder, for trying things out.
 pub fn trim(only_under: Option<&Path>) -> u64 {
-    let mut front = 0;
-    unsafe { GetWindowThreadProcessId(GetForegroundWindow(), Some(&mut front)) };
+    let (window, mut pid) = (unsafe { GetForegroundWindow() }, 0);
+    unsafe { GetWindowThreadProcessId(window, Some(&mut pid)) };
+    // The window of a Store app is of another process, and `windows` tells both.
+    let pids = windows().into_iter().filter(|w| w.handle == window).map(|w| w.pid).chain([pid]);
+    let front: Vec<_> = pids.map(|p| (p, open(p, PROCESS_QUERY_LIMITED_INFORMATION).ok().and_then(|h| Info::read(*h).path))).collect();
     let mut freed = 0;
     let mut ids = vec![];
     processes(&mut vec![], |p, _| ids.push((p.pid as u32, p.session)));
     for (pid, session) in ids {
         let Ok(process) = open(pid, PROCESS_QUERY_LIMITED_INFORMATION | PROCESS_SET_QUOTA) else { continue };
         let info = Info::read(*process);
-        if pid == front || protected(&info.facts(pid, Some(session)), us()) || only_under.is_some_and(|folder| !info.path.as_deref().is_some_and(|p| inside(p, folder))) {
+        if in_front(pid, info.path.as_deref(), &front) || protected(&info.facts(pid, Some(session)), us()) || only_under.is_some_and(|folder| !info.path.as_deref().is_some_and(|p| inside(p, folder))) {
             continue;
         }
         let before = working_set(*process);
@@ -535,6 +543,13 @@ fn close_one(id: Id, way: Way, only_under: Option<&Path>) -> Outcome {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn every_process_of_the_program_in_front_is_spared() {
+        let front = [(7, Some(PathBuf::from(r"C:\Sample\browser.exe"))), (8, None)];
+        assert!(in_front(7, None, &front) && in_front(9, Some(Path::new(r"C:\Sample\browser.exe")), &front));
+        assert!(!in_front(9, Some(Path::new(r"C:\Sample\other.exe")), &front) && !in_front(9, None, &front));
+    }
     use std::{
         process::{Child, Command, Stdio},
         time::Duration,

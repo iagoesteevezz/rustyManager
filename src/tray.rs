@@ -32,6 +32,8 @@ const HOUR: u32 = 3_600_000;
 /// Memory in use from which Smart boost works, and time between looks.
 const BUSY: u32 = 80;
 const LOOK_EVERY: u32 = 60_000;
+/// Looks between one time and the next while the memory stays full: it would not help more often, only bother.
+const REST: u32 = 60;
 /// The size of the temporary files is asked for every so many looks, as that reads the disk.
 const FILES_EVERY: u32 = 30;
 const MUCH: u64 = 1 << 30;
@@ -50,6 +52,8 @@ struct Tray {
     watch: Option<Watch>,
     toolbar: Option<std::process::Child>,
     looks: u32,
+    /// The look from which full memory counts again.
+    rested: u32,
     boosting: bool,
     /// Whether it asks for new versions, and the last one told about.
     updates: bool,
@@ -143,15 +147,18 @@ impl Tray {
 
     fn look(&mut self, hwnd: HWND) {
         self.looks += 1;
-        if self.boosting {
+        // A game, a film or a presentation in full screen is not slowed down nor covered with a notification.
+        let full_screen = unsafe { SHQueryUserNotificationState() }.is_ok_and(|s| [QUNS_BUSY, QUNS_RUNNING_D3D_FULL_SCREEN, QUNS_PRESENTATION_MODE, QUNS_APP].contains(&s));
+        if self.boosting || full_screen {
             return;
         }
         let mut memory = MEMORYSTATUSEX { dwLength: size_of::<MEMORYSTATUSEX>() as u32, ..Default::default() };
-        let busy = unsafe { GlobalMemoryStatusEx(&mut memory) }.is_ok() && memory.dwMemoryLoad >= BUSY;
-        // Not again and again while the memory stays full.
-        let files = self.looks % FILES_EVERY == 1;
-        if !files && !(busy && self.looks.is_multiple_of(10)) {
+        let busy = self.looks >= self.rested && unsafe { GlobalMemoryStatusEx(&mut memory) }.is_ok() && memory.dwMemoryLoad >= BUSY;
+        if !busy && self.looks % FILES_EVERY != 1 {
             return;
+        }
+        if busy {
+            self.rested = self.looks + REST;
         }
         self.boosting = true;
         let (places, days, only, tell, window) = (self.world.places.clone(), self.settings.temp_days, self.world.sandbox.clone(), self.tell.clone(), hwnd.0 as isize);
@@ -309,7 +316,7 @@ pub fn run(world: World) -> Result<()> {
     let icon = app::icon(unsafe { GetSystemMetrics(SM_CXSMICON) }.max(16)).unwrap_or_default();
     let (tell, told) = channel();
     let settings = Settings::load(&world.dir);
-    TRAY.set(Some(Tray { world, settings, icon, watch: None, toolbar: None, looks: 0, boosting: false, updates: false, offered: None, tell, told, last: None }));
+    TRAY.set(Some(Tray { world, settings, icon, watch: None, toolbar: None, looks: 0, rested: 0, boosting: false, updates: false, offered: None, tell, told, last: None }));
     unsafe {
         let wc = WNDCLASSW { lpfnWndProc: Some(proc), hInstance: sys::instance(), lpszClassName: PCWSTR(class.as_ptr()), ..Default::default() };
         if RegisterClassW(&wc) == 0 {
