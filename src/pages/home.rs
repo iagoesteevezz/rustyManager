@@ -12,6 +12,8 @@ pub struct State {
     boosting: Option<Job<boost::Done>>,
     pub done: Option<boost::Done>,
     pub starts: Option<usize>,
+    /// A newer version of this program.
+    pub newer: Option<String>,
     next: f64,
     /// When the rocket set off, and when it began to leave.
     flight: Option<(f64, Option<f64>)>,
@@ -161,6 +163,10 @@ impl App {
             } else {
                 if ui.now >= s.next {
                     s.now = s.sampler.read();
+                    #[cfg(not(test))]
+                    {
+                        s.newer = crate::tray::offered(self.world.sandbox.is_some());
+                    }
                     s.next = ui.now + 2000.;
                 }
                 ui.wake_at(s.next);
@@ -176,6 +182,13 @@ impl App {
         }
         let mut go = None;
 
+        if let Some(version) = &self.home.newer {
+            let what = Card { glyph: Some('\u{E895}'), title: &format!("RustyManager {version}"), desc: tr("There is a new version. Click to see it.", "Hay una versión nueva. Haz clic para verla."), control: 0. };
+            if cards::link_card(ui, c, what, '\u{E76C}') {
+                go = Some(Page::Settings);
+            }
+            c.y += 5.;
+        }
         if hero(ui, c) {
             go = Some(Page::Health);
         }

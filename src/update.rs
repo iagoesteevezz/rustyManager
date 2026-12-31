@@ -25,7 +25,7 @@ const MOST: usize = 64 << 20;
 const ARCH: &str = if cfg!(target_arch = "aarch64") { "arm64" } else { "x64" };
 
 /// `v1.2.3` as numbers; `None` for anything else, such as a version for testing.
-fn numbers(text: &str) -> Option<[u32; 3]> {
+pub fn numbers(text: &str) -> Option<[u32; 3]> {
     let mut parts = text.strip_prefix('v').unwrap_or(text).split('.').map(|n| n.parse().ok());
     let all = [parts.next()??, parts.next()??, parts.next()??];
     parts.next().is_none().then_some(all)

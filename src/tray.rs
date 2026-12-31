@@ -79,7 +79,6 @@ impl Tray {
         copy_to(&mut data.szTip, "RustyManager");
         if let Some((title, text)) = message {
             data.uFlags |= NIF_INFO;
-            // With NIIF_RESPECT_QUIET_TIME, Do not disturb would throw it away instead of keeping it in the notification center.
             data.dwInfoFlags = NIIF_USER;
             copy_to(&mut data.szInfoTitle, title);
             copy_to(&mut data.szInfo, text);
@@ -181,6 +180,8 @@ impl Tray {
                 Told::News(news) => {
                     if let News::Update(v) = &news {
                         self.offered = Some(v.clone());
+                        // For the windows: see `offered`.
+                        let _ = unsafe { SetWindowTextW(hwnd, PCWSTR(sys::wide(v).as_ptr())) };
                     }
                     let (title, text) = news.words();
                     self.icon(hwnd, NIM_MODIFY, Some((&title, &text)));
@@ -268,6 +269,13 @@ unsafe extern "system" fn proc(hwnd: HWND, msg: u32, wp: WPARAM, lp: LPARAM) -> 
 pub fn find(sandbox: bool) -> Option<HWND> {
     let class = class(sandbox);
     unsafe { FindWindowW(PCWSTR(class.as_ptr()), None) }.ok()
+}
+
+/// The newer version it has found, which is the title of its window. Do not disturb throws the notification away.
+pub fn offered(sandbox: bool) -> Option<String> {
+    let mut title = [0; 32];
+    let n = unsafe { GetWindowTextW(find(sandbox)?, &mut title) };
+    Some(String::from_utf16_lossy(&title[..n as usize])).filter(|v| update::numbers(v).is_some())
 }
 
 /// Closes the one that is running and waits for its process to end.

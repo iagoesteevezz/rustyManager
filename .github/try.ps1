@@ -188,12 +188,13 @@ Try-It 'leaving alone the pop-up of an administrator' {
 if (Test-Path $older) {
   Try-It 'telling of a new version, and installing it' {
     Get-Process | ? { $_.Path -eq $exe } | % { $_.Kill() }; Start-Sleep 1
-    $script:exe = $older; [void](Start-Process $older -ArgumentList '--tray' -PassThru); Start-Sleep 5; Screen 'notified'
-    # These machines are in Do not disturb: it has to be kept in the notification center.
+    # These machines are in Do not disturb, which throws notifications away. Its button has the focus in the notification center.
+    Key 0x5B, 0x4E; Start-Sleep 3; Key 0x20; Start-Sleep 1; Screen 'do-not-disturb'; Key 0x1B; Start-Sleep 1
+    $script:exe = $older; [void](Start-Process $older -ArgumentList '--tray' -PassThru); Start-Sleep 4; Screen 'notified'
     Key 0x5B, 0x4E; Start-Sleep 3; Screen 'notification-center'
-    $said = $A::RootElement.FindAll('Children', [System.Windows.Automation.Condition]::TrueCondition) | ? { $_.Current.ClassName -match 'CoreWindow|Xaml|ControlCenter' } | % { "[$($_.Current.ClassName)] " + (($_.FindAll('Descendants', [System.Windows.Automation.Condition]::TrueCondition) | % { $_.Current.Name } | ? { $_ }) -join ' | ') }
-    "      center: $said"; Key 0x1B; Start-Sleep 1
-    $h = Open settings; Press $h 'RustyManager*Update' 30
+    Key 0x1B; Start-Sleep 1
+    $h = Open home; Until 'the card in Home' { (Names $h) -like '*There is a new version*' }; Screen 'card-in-Home'
+    Press $h 'RustyManager*'; Press $h 'RustyManager*Update' 30
     Until 'the new one in its place' { (Get-Item $older).VersionInfo.ProductVersion -notlike '0.0.1*' } 60
     Until 'the new one is open' { $script:p = Get-Process | ? { $_.Path -eq $older -and $_.MainWindowHandle -ne 0 } | Select-Object -First 1; $script:p } 20
     Start-Sleep 2; "      now $((Get-Item $older).VersionInfo.ProductVersion), " + ((Names $script:p.MainWindowHandle) -split ' \| ' | ? { $_ -like 'RustyManager*' } | Select-Object -First 2)

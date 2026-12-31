@@ -48,7 +48,7 @@ pub(super) fn sample(dir: &Path, lang: Lang) -> App {
         disks: vec![disk("C:", "Windows", 930, 412, true), disk("D:", "Games", 1862, 640, false)],
         uptime: 183_600,
     };
-    (app.home.temporary, app.home.starts) = (Some(1_350 << 20), Some(11));
+    (app.home.temporary, app.home.starts, app.home.newer) = (Some(1_350 << 20), Some(11), Some("10.20.30".into()));
 
     let mut busy = group(What::BrowserCache(Browser::Chrome), &[700 << 20]);
     busy.busy = true;
@@ -412,6 +412,7 @@ pub(super) mod capture {
                             // Only takes away the mark of the test folder: nothing is pressed here.
                             app.world.sandbox = None;
                             app.protection.scanned = None;
+                            app.home.newer = None;
                             app.processes.programs.retain(|p| p.name.len() < 20);
                             Box::new(app)
                         })
