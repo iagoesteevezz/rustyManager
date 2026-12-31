@@ -2,7 +2,7 @@
 
 ## Next
 
-- **Eight languages:** French, German, Italian, Portuguese (Brazil), Japanese and Simplified Chinese join English and Spanish. It starts in the language of Windows, and Settings changes it.
+- **Eight languages:** French, German, Italian, Portuguese (Brazil), Japanese and Simplified Chinese join English and Spanish. Choose it in Settings, or follow the one of Windows.
 
 ## 0.2.0 - 2026-12-31
 
