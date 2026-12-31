@@ -42,6 +42,8 @@
   <br>
   <a href="https://github.com/sponsors/iagoesteevezz"><img alt="Patrocinar" src="https://img.shields.io/badge/Patrocinar-EA4AAA?style=flat-square&logo=githubsponsors&logoColor=white"></a>
   <a href="https://buymeacoffee.com/iagoestevez"><img alt="Invítame a un café" src="https://img.shields.io/badge/Inv%C3%ADtame%20a%20un%20caf%C3%A9-FFDD00?style=flat-square&logo=buymeacoffee&logoColor=black"></a>
+  <br>
+  <a href="https://rustyard.store/apps/rustymanager/"><img alt="Listed on Rustyard" src="https://rustyard.store/badge.svg"></a>
 </p>
 
 <p align="center">
@@ -73,7 +75,7 @@ En español e inglés, claro y oscuro. Las versiones nuevas se buscan, se compru
 
 1. Descarga `RustyManager-…-x64.exe` de la última versión.
 2. Ábrelo. No hay nada que instalar ni pide administrador.
-3. Para tenerlo ahí cada día, activa en Configuración que arranque con Windows.
+3. Para tenerlo ahí cada día, activa en Configuración que arranque con Windows. Las versiones nuevas también se instalan desde ahí.
 
 > [!NOTE]
 > Windows puede avisarte al ser una descarga nueva: **Más información › Ejecutar de todas formas**. Sin cuenta, sin anuncios y sin telemetría.
@@ -86,6 +88,8 @@ GitHub compila cada versión a partir de este código. Para comprobar la tuya:
 ```sh
 gh attestation verify RustyManager-0.2.0-x64.exe -R iagoesteevezz/rustyManager
 ```
+
+**Para quitarlo:** desactiva el arranque con Windows en Configuración, haz clic derecho en su icono, elige Salir y borra el archivo. No queda nada en marcha. Lo que elegiste está en `%LOCALAPPDATA%\RustyManager`, y también puedes borrarlo.
 
 ¿Algo no funciona o tienes una idea? [Cuéntanoslo](https://github.com/iagoesteevezz/rustyManager/issues/new/choose) en el idioma que prefieras.
 

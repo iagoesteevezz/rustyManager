@@ -42,6 +42,8 @@
   <br>
   <a href="https://github.com/sponsors/iagoesteevezz"><img alt="支援する" src="https://img.shields.io/badge/%E6%94%AF%E6%8F%B4%E3%81%99%E3%82%8B-EA4AAA?style=flat-square&logo=githubsponsors&logoColor=white"></a>
   <a href="https://buymeacoffee.com/iagoestevez"><img alt="コーヒーをおごる" src="https://img.shields.io/badge/%E3%82%B3%E3%83%BC%E3%83%92%E3%83%BC%E3%82%92%E3%81%8A%E3%81%94%E3%82%8B-FFDD00?style=flat-square&logo=buymeacoffee&logoColor=black"></a>
+  <br>
+  <a href="https://rustyard.store/apps/rustymanager/"><img alt="Listed on Rustyard" src="https://rustyard.store/badge.svg"></a>
 </p>
 
 <p align="center">
@@ -73,7 +75,7 @@
 
 1. 最新リリースから `RustyManager-…-x64.exe` をダウンロードします。
 2. 開きます。インストールは不要で、管理者権限も要りません。
-3. 毎日使うなら、設定で Windows と同時に起動するようにします。
+3. 毎日使うなら、設定で Windows と同時に起動するようにします。新しいバージョンもそこからインストールできます。
 
 > [!NOTE]
 > 新しいダウンロードのため、Windows が警告することがあります：**詳細情報 › 実行**。アカウント、広告、テレメトリはありません。
@@ -86,6 +88,8 @@
 ```sh
 gh attestation verify RustyManager-0.2.0-x64.exe -R iagoesteevezz/rustyManager
 ```
+
+**削除するには:** 設定で Windows と同時に起動するのをオフにし、アイコンを右クリックして終了してから、ファイルを削除します。動き続けるものはありません。設定は `%LOCALAPPDATA%\RustyManager` にあり、これも削除できます。
 
 うまく動かない、アイデアがある、というときは、お好きな言語で[お知らせください](https://github.com/iagoesteevezz/rustyManager/issues/new/choose)。
 

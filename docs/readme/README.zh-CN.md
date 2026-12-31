@@ -42,6 +42,8 @@
   <br>
   <a href="https://github.com/sponsors/iagoesteevezz"><img alt="赞助" src="https://img.shields.io/badge/%E8%B5%9E%E5%8A%A9-EA4AAA?style=flat-square&logo=githubsponsors&logoColor=white"></a>
   <a href="https://buymeacoffee.com/iagoestevez"><img alt="请我喝杯咖啡" src="https://img.shields.io/badge/%E8%AF%B7%E6%88%91%E5%96%9D%E6%9D%AF%E5%92%96%E5%95%A1-FFDD00?style=flat-square&logo=buymeacoffee&logoColor=black"></a>
+  <br>
+  <a href="https://rustyard.store/apps/rustymanager/"><img alt="Listed on Rustyard" src="https://rustyard.store/badge.svg"></a>
 </p>
 
 <p align="center">
@@ -73,7 +75,7 @@
 
 1. 从最新版本下载 `RustyManager-…-x64.exe`。
 2. 打开它。无需安装，也不需要管理员权限。
-3. 如果想每天都用，请在设置中开启随 Windows 启动。
+3. 如果想每天都用，请在设置中开启随 Windows 启动。新版本也可以在那里安装。
 
 > [!NOTE]
 > 对于新的下载，Windows 可能会发出提醒：**更多信息 › 仍要运行**。无需账户，没有广告，没有遥测。
@@ -86,6 +88,8 @@
 ```sh
 gh attestation verify RustyManager-0.2.0-x64.exe -R iagoesteevezz/rustyManager
 ```
+
+**如何移除：** 在设置中关闭随 Windows 启动，右键单击图标并退出，然后删除该文件。不会有任何东西继续运行。你的设置保存在 `%LOCALAPPDATA%\RustyManager`，也可以一并删除。
 
 有问题或有想法？请用你喜欢的语言[告诉我们](https://github.com/iagoesteevezz/rustyManager/issues/new/choose)。
 
