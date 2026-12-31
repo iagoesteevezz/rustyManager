@@ -21,15 +21,13 @@ jobs:
       - run: cargo test --locked
         shell: bash
       - if: ${{ !cancelled() }}
-        run: |
-          cargo build --release --locked
-          "/c/Program Files (x86)/Inno Setup 6/ISCC.exe" -Q -DVersion=9.9.9 "-DExe=$(cygpath -w "$PWD/target/release/rustymanager.exe")" "-O$(cygpath -w "$PWD/target")" assets/setup.iss
+        run: cargo build --release --locked
         shell: bash
       - name: Use it for real
         if: ${{ !cancelled() }}
         shell: powershell
         timeout-minutes: 15
-        run: .github/try.ps1 "$PWD\target\release\rustymanager.exe" "$PWD\target\RustyManager-9.9.9-x64-setup.exe"
+        run: .github/try.ps1 "$PWD\target\release\rustymanager.exe"
       - uses: actions/upload-artifact@v4
         if: always()
         with:

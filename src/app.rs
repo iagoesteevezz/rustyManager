@@ -80,7 +80,6 @@ mod real {
         clean::{self, Places},
         files,
         pages::{App, FilesWindow, Page, World},
-        procs,
         startup::{self, Hive, Roots},
         tray,
         ui::{View, gfx::Image, theme::{Mode, Theme}, window},
@@ -164,17 +163,6 @@ mod real {
         pixels.map(|(size, pixels)| Image { size, pixels: std::rc::Rc::new(pixels) })
     }
 
-    /// For the installer: the icon by the clock goes, and then whatever is still open of the copy in that folder.
-    fn quit(folder: &Path) -> i32 {
-        tray::stop(false);
-        let ours = |p: &procs::Program| p.path.as_deref().and_then(Path::file_name).is_some_and(|n| n.eq_ignore_ascii_case("RustyManager.exe"));
-        for program in procs::Lister::default().list().iter().filter(|p| ours(p)) {
-            procs::close(&program.ids, procs::Way::Force, Some(folder));
-            program.ids.iter().for_each(|id| sys::wait_for(id.pid, 5000));
-        }
-        0
-    }
-
     pub fn run() -> i32 {
         let args: Vec<String> = std::env::args_os().skip(1).map(|a| a.to_string_lossy().into_owned()).collect();
         if args.first().is_some_and(|a| a == SET) {
@@ -185,9 +173,6 @@ mod real {
         if args.first().is_some_and(|a| a == clean::HELPER) {
             let Some((kinds, days)) = clean::request(&args) else { return 1 };
             return clean::helper(&Places::computer(), &kinds, days) as i32;
-        }
-        if let [flag, folder] = &args[..] && flag == "--quit" {
-            return quit(Path::new(folder));
         }
         let after = |flag: &str| args.iter().position(|a| a == flag).map(|i| args.get(i + 1).map_or("", |a| a.as_str()));
         let test = after("--sandbox").is_some();

@@ -15,7 +15,7 @@ fn main() {
     let numbers = format!("VER_NUM={},0", version.split('-').next().unwrap().replace('.', ","));
     let text = format!("VER_STR=\\\"{version}\\\"");
     let windres = format!("{}-w64-mingw32-windres", env::var("CARGO_CFG_TARGET_ARCH").unwrap());
-    let done = Command::new(windres).args(["-I", "assets", "-D", &numbers, "-D", &text, "assets/app.rc", "-O", "coff", "-o", &out]).status();
+    let done = Command::new(windres).args(["-c", "65001", "-I", "assets", "-D", &numbers, "-D", &text, "assets/app.rc", "-O", "coff", "-o", &out]).status();
     assert!(done.is_ok_and(|s| s.success()), "windres failed: run `. ./env.sh` first (see README)");
     println!("cargo::rustc-link-arg={out}");
 }

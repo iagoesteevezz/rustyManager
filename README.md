@@ -1,18 +1,13 @@
 <p align="center"><img src="assets/logo.svg" width="96" alt=""></p>
 <h1 align="center">RustyManager</h1>
 
-A Windows 11 app, written in Rust, that lives next to the clock and looks after the PC. No account, no ads, no telemetry.
+A Windows 11 app, written in Rust, that lives next to the clock and looks after the PC. One `.exe`, no installer, no telemetry.
 
 ![Home, Storage and Health check, with sample data](docs/images/panel.png)
 
 ## Download
 
-From [Releases](https://github.com/iagoesteevezz/rustyManager/releases/latest):
-
-- **`RustyManager-…-x64-setup.exe`** installs it for you, with its place in the Start menu and in Windows' list of apps. It needs no administrator.
-- **`RustyManager-…-x64.exe`** is the program itself, to open from any folder.
-
-Its icon stays next to the clock. Windows may ask before opening it the first time: choose **More info** and **Run anyway**.
+Get the `.exe` from [Releases](https://github.com/iagoesteevezz/rustyManager/releases/latest) and open it. Its icon stays next to the clock. Windows may ask before opening it the first time: choose **More info** and **Run anyway**.
 
 GitHub builds every release from this code. To check yours: `gh attestation verify RustyManager-0.2.0-x64.exe -R iagoesteevezz/rustyManager`.
 

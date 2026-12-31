@@ -1,3 +1,4 @@
+#pragma code_page(65001)
 #include <winver.h>
 1 ICON "app.ico"
 1 24 "app.manifest"
@@ -8,7 +9,10 @@ FILETYPE VFT_APP
 {
   BLOCK "StringFileInfo" {
     BLOCK "040904B0" {
+      VALUE "CompanyName", "iagoesteevezz"
       VALUE "FileDescription", "RustyManager"
+      VALUE "LegalCopyright", "© 2026 RustyManager contributors. MIT license."
+      VALUE "Comments", "https://github.com/iagoesteevezz/rustyManager"
       VALUE "ProductName", "RustyManager"
       VALUE "FileVersion", VER_STR
       VALUE "ProductVersion", VER_STR

@@ -4,9 +4,8 @@
 
 - **Eight languages:** French, German, Italian, Portuguese (Brazil), Japanese and Simplified Chinese join English and Spanish. It starts in the language of Windows, and Settings changes it.
 
-## 0.2.0 - 2026-12-30
+## 0.2.0 - 2026-12-31
 
-- **An installer**, next to the `.exe` that needs none: Start menu, start with Windows if you want it, and uninstalling from Settings. No administrator.
 - **New versions:** Settings looks for them on GitHub, checks the download and opens again with it. If you switch it on, it asks once a day and tells you.
 - **Pop-ups:** those of more programs are seen, and they are still known after the program starts again.
 - It opens on Windows Server too.

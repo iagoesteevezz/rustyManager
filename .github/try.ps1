@@ -1,6 +1,6 @@
 # Uses the program as a person would, for real: it deletes, closes, uninstalls and changes Windows.
 # Only for the throwaway machines of GitHub.
-param($exe, $setup)
+param($exe)
 if ($env:GITHUB_ACTIONS -ne 'true') { throw 'This changes the computer. It only runs on GitHub.' }
 Add-Type -AssemblyName UIAutomationClient, UIAutomationTypes, System.Drawing, System.Windows.Forms
 Add-Type @'
@@ -179,22 +179,6 @@ Try-It 'leaving alone the pop-up of an administrator' {
   $h = Open popups; Press $h 'Close pop-ups*'; Start-Sleep 1
   $ad = Start-Process $app 'ad' -PassThru; Start-Sleep 5; if ($ad.HasExited) { throw 'it was closed' }; $ad.Kill()
   $h = Open popups; if ((Names $h) -notlike '*Nothing has been seen yet*') { throw 'it was noted' }
-}
-Try-It 'the installer, over a running copy, and uninstalling' {
-  Get-Process | ? { $_.Path -eq $exe } | % { $_.Kill() }; $script:p = $null
-  $dir = "$env:LOCALAPPDATA\Programs\RustyManager"; $new = "$dir\RustyManager.exe"; $menu = "$env:APPDATA\Microsoft\Windows\Start Menu\Programs\RustyManager.lnk"
-  $entry = { Get-ChildItem HKCU:\Software\Microsoft\Windows\CurrentVersion\Uninstall | ? { $_.GetValue('DisplayName') -eq 'RustyManager' } }
-  $live = { @(Get-Process | ? { $_.Path -eq $new }).Count }
-  $w = Start-Process $setup '/LANG=es' -PassThru; Start-Sleep 5; Screen 'installer'; taskkill /f /t /pid $w.Id | Out-Null
-  $i = Start-Process $setup '/VERYSILENT /SUPPRESSMSGBOXES /TASKS=startup' -PassThru -Wait; if ($i.ExitCode) { throw "code $($i.ExitCode)" }
-  if (-not (Test-Path $new) -or -not (Test-Path $menu) -or -not (& $entry)) { throw 'something is missing' }
-  if ((Reg "HKCU:\$run" 'RustyManager') -ne "`"$new`" --tray") { throw 'it does not start with Windows' }
-  Start-Process $new '--panel home'; Until 'it runs' { (& $live) -ge 2 }
-  $i = Start-Process $setup '/VERYSILENT /SUPPRESSMSGBOXES' -PassThru -Wait; if ($i.ExitCode) { throw "again: code $($i.ExitCode)" }
-  if (& $live) { throw 'the old one is still open' }
-  Start-Process $new '--panel home'; Until 'it runs' { (& $live) -ge 2 }
-  Start-Process ((& $entry).GetValue('UninstallString').Trim('"')) '/VERYSILENT /SUPPRESSMSGBOXES' -Wait
-  Until 'everything goes' { -not (Test-Path $dir) -and -not (Test-Path $menu) -and -not (& $entry) -and -not (Reg "HKCU:\$run" 'RustyManager') -and -not (& $live) }
 }
 $left = Get-ChildItem $env:LOCALAPPDATA\RustyManager -Recurse -File -ErrorAction SilentlyContinue
 "files: " + ($left.Name -join ', '); Get-Content "$env:LOCALAPPDATA\RustyManager\errors.log" -ErrorAction SilentlyContinue
