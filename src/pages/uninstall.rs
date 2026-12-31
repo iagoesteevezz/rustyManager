@@ -95,7 +95,7 @@ fn under(a: &Installed, sort: usize) -> String {
     let bytes = if a.size > 0 { size(a.size) } else { String::new() };
     let parts = match sort {
         LAST_OPENED if a.opened.is_empty() => [tr("No record of opening it", "No consta cuándo se abrió").into(), bytes, String::new()],
-        LAST_OPENED => [fill(tr("Last opened {0}", "Abierta por última vez: {0}"), &[&day(&a.opened)]), bytes, String::new()],
+        LAST_OPENED => [fill(tr("Opened {0}", "Abierta: {0}"), &[&day(&a.opened)]), bytes, String::new()],
         _ => [bytes, day(&a.date), a.publisher.clone()],
     };
     parts.into_iter().filter(|p| !p.is_empty()).collect::<Vec<_>>().join("  ·  ")
