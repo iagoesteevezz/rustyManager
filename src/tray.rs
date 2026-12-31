@@ -79,7 +79,8 @@ impl Tray {
         copy_to(&mut data.szTip, "RustyManager");
         if let Some((title, text)) = message {
             data.uFlags |= NIF_INFO;
-            data.dwInfoFlags = NIIF_USER | NIIF_RESPECT_QUIET_TIME;
+            // With NIIF_RESPECT_QUIET_TIME, Do not disturb would throw it away instead of keeping it in the notification center.
+            data.dwInfoFlags = NIIF_USER;
             copy_to(&mut data.szInfoTitle, title);
             copy_to(&mut data.szInfo, text);
         }
