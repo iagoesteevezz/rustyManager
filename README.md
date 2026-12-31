@@ -31,7 +31,7 @@
 <p align="center">
   <a href="https://github.com/iagoesteevezz/rustyManager/releases/latest"><img alt="Latest version" src="https://img.shields.io/github/v/release/iagoesteevezz/rustyManager?label=Latest%20version&labelColor=101a3d&color=f0581f"></a>
   <a href="https://github.com/iagoesteevezz/rustyManager/releases"><img alt="Downloads" src="https://img.shields.io/github/downloads/iagoesteevezz/rustyManager/total?label=Downloads&labelColor=101a3d&color=2348e8"></a>
-  <img alt="Windows 11 x64" src="https://img.shields.io/badge/Windows%2011-x64-2348e8?labelColor=101a3d">
+  <img alt="Windows 11, x64 and ARM64" src="https://img.shields.io/badge/Windows%2011-x64%20%7C%20ARM64-2348e8?labelColor=101a3d">
   <img alt="Rust" src="https://img.shields.io/badge/Rust-2024-2348e8?labelColor=101a3d&logo=rust">
   <a href="LICENSE"><img alt="MIT" src="https://img.shields.io/badge/license-MIT-2348e8?labelColor=101a3d"></a>
 </p>
@@ -61,7 +61,7 @@
 - **Protection.** The state of Windows, and why the Internet is not working.<br><sub>Virus scan · Windows Update · Connection check · Speed test · Drivers · Pop-ups · Taskbar</sub>
 - **Tools.** Small things within reach.<br><sub>Capture the screen · Read text on the screen · Desktop bar · Tools for selected text · Your own links</sub>
 
-In English and Spanish, light and dark. New versions are found, checked and installed from Settings.
+In eight languages, light and dark. New versions are found, checked and installed from Settings.
 
 ## It looks. You decide.
 
@@ -73,7 +73,7 @@ In English and Spanish, light and dark. New versions are found, checked and inst
 
 ## Download
 
-1. Download `RustyManager-…-x64.exe` from the latest release.
+1. Download `RustyManager-…-x64.exe` from the latest release, or the `arm64` one for a PC with an ARM processor.
 2. Open it. There is nothing to install, and it does not ask for an administrator.
 3. To have it there every day, turn on starting with Windows in Settings. New versions install from there too.
 
@@ -86,7 +86,7 @@ In English and Spanish, light and dark. New versions are found, checked and inst
 GitHub builds every release from this code. To check yours:
 
 ```sh
-gh attestation verify RustyManager-0.2.0-x64.exe -R iagoesteevezz/rustyManager
+gh attestation verify RustyManager-0.3.0-x64.exe -R iagoesteevezz/rustyManager
 ```
 
 **To remove it:** switch off starting with Windows in Settings, right-click its icon and choose Exit, and delete the file. Nothing of it keeps running. What you chose is in `%LOCALAPPDATA%\RustyManager`, and you can delete that too.

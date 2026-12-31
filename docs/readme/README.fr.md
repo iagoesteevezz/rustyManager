@@ -31,7 +31,7 @@
 <p align="center">
   <a href="https://github.com/iagoesteevezz/rustyManager/releases/latest"><img alt="Dernière version" src="https://img.shields.io/github/v/release/iagoesteevezz/rustyManager?label=Derni%C3%A8re%20version&labelColor=101a3d&color=f0581f"></a>
   <a href="https://github.com/iagoesteevezz/rustyManager/releases"><img alt="Téléchargements" src="https://img.shields.io/github/downloads/iagoesteevezz/rustyManager/total?label=T%C3%A9l%C3%A9chargements&labelColor=101a3d&color=2348e8"></a>
-  <img alt="Windows 11 x64" src="https://img.shields.io/badge/Windows%2011-x64-2348e8?labelColor=101a3d">
+  <img alt="Windows 11, x64 and ARM64" src="https://img.shields.io/badge/Windows%2011-x64%20%7C%20ARM64-2348e8?labelColor=101a3d">
   <img alt="Rust" src="https://img.shields.io/badge/Rust-2024-2348e8?labelColor=101a3d&logo=rust">
   <a href="../../LICENSE"><img alt="MIT" src="https://img.shields.io/badge/license-MIT-2348e8?labelColor=101a3d"></a>
 </p>
@@ -47,9 +47,9 @@
 </p>
 
 <p align="center">
-  <img alt="Accueil, Stockage et Bilan du PC, avec des données d’exemple" src="../../docs/site/home-en.webp" width="32%">
-  <img alt="" src="../../docs/site/storage-en.webp" width="32%">
-  <img alt="" src="../../docs/site/health-en.webp" width="32%">
+  <img alt="Accueil, Stockage et Bilan du PC, avec des données d’exemple" src="../../docs/site/home-fr.webp" width="32%">
+  <img alt="" src="../../docs/site/storage-fr.webp" width="32%">
+  <img alt="" src="../../docs/site/health-fr.webp" width="32%">
 </p>
 <p align="center"><sub>Accueil, Stockage et Bilan du PC, avec des données d’exemple</sub></p>
 
@@ -61,7 +61,7 @@
 - **Protection.** L’état de Windows, et pourquoi Internet ne marche pas.<br><sub>Analyse antivirus · Windows Update · Test de connexion · Test de débit · Pilotes · Fenêtres publicitaires · Barre des tâches</sub>
 - **Outils.** De petites choses à portée de main.<br><sub>Capturer l’écran · Lire le texte à l’écran · Barre sur le bureau · Outils pour le texte choisi · Vos propres liens</sub>
 
-En anglais et en espagnol, clair et sombre. Les nouvelles versions se cherchent, se vérifient et s’installent depuis les paramètres.
+En huit langues, clair et sombre. Les nouvelles versions se cherchent, se vérifient et s’installent depuis les paramètres.
 
 ## Il regarde. Vous décidez.
 
@@ -73,7 +73,7 @@ En anglais et en espagnol, clair et sombre. Les nouvelles versions se cherchent,
 
 ## Télécharger
 
-1. Téléchargez `RustyManager-…-x64.exe` depuis la dernière version.
+1. Téléchargez `RustyManager-…-x64.exe` depuis la dernière version, ou le fichier `arm64` si votre PC a un processeur ARM.
 2. Ouvrez-le. Il n’y a rien à installer, et il ne demande pas d’administrateur.
 3. Pour l’avoir là chaque jour, activez le démarrage avec Windows dans les paramètres. Les nouvelles versions s’y installent aussi.
 
@@ -86,7 +86,7 @@ En anglais et en espagnol, clair et sombre. Les nouvelles versions se cherchent,
 GitHub compile chaque version à partir de ce code. Pour vérifier la vôtre :
 
 ```sh
-gh attestation verify RustyManager-0.2.0-x64.exe -R iagoesteevezz/rustyManager
+gh attestation verify RustyManager-0.3.0-x64.exe -R iagoesteevezz/rustyManager
 ```
 
 **Pour le supprimer :** désactivez le démarrage avec Windows dans les paramètres, faites un clic droit sur son icône, choisissez de quitter, puis supprimez le fichier. Rien ne continue de tourner. Vos choix sont dans `%LOCALAPPDATA%\RustyManager`, que vous pouvez aussi supprimer.

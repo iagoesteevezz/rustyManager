@@ -31,7 +31,7 @@
 <p align="center">
   <a href="https://github.com/iagoesteevezz/rustyManager/releases/latest"><img alt="Neueste Version" src="https://img.shields.io/github/v/release/iagoesteevezz/rustyManager?label=Neueste%20Version&labelColor=101a3d&color=f0581f"></a>
   <a href="https://github.com/iagoesteevezz/rustyManager/releases"><img alt="Downloads" src="https://img.shields.io/github/downloads/iagoesteevezz/rustyManager/total?label=Downloads&labelColor=101a3d&color=2348e8"></a>
-  <img alt="Windows 11 x64" src="https://img.shields.io/badge/Windows%2011-x64-2348e8?labelColor=101a3d">
+  <img alt="Windows 11, x64 and ARM64" src="https://img.shields.io/badge/Windows%2011-x64%20%7C%20ARM64-2348e8?labelColor=101a3d">
   <img alt="Rust" src="https://img.shields.io/badge/Rust-2024-2348e8?labelColor=101a3d&logo=rust">
   <a href="../../LICENSE"><img alt="MIT" src="https://img.shields.io/badge/license-MIT-2348e8?labelColor=101a3d"></a>
 </p>
@@ -47,9 +47,9 @@
 </p>
 
 <p align="center">
-  <img alt="Start, Festplatte und PC-Prüfung mit Beispieldaten" src="../../docs/site/home-en.webp" width="32%">
-  <img alt="" src="../../docs/site/storage-en.webp" width="32%">
-  <img alt="" src="../../docs/site/health-en.webp" width="32%">
+  <img alt="Start, Festplatte und PC-Prüfung mit Beispieldaten" src="../../docs/site/home-de.webp" width="32%">
+  <img alt="" src="../../docs/site/storage-de.webp" width="32%">
+  <img alt="" src="../../docs/site/health-de.webp" width="32%">
 </p>
 <p align="center"><sub>Start, Festplatte und PC-Prüfung mit Beispieldaten</sub></p>
 
@@ -61,7 +61,7 @@
 - **Schutz.** Der Zustand von Windows, und warum das Internet nicht geht.<br><sub>Virenscan · Windows Update · Verbindung prüfen · Tempo messen · Treiber · Pop-ups · Taskleiste</sub>
 - **Werkzeuge.** Kleine Dinge, immer griffbereit.<br><sub>Bildschirm aufnehmen · Text vom Bildschirm lesen · Leiste auf dem Desktop · Hilfen für markierten Text · Deine eigenen Links</sub>
 
-Auf Englisch und Spanisch, hell und dunkel. Neue Versionen werden in den Einstellungen gesucht, geprüft und installiert.
+In acht Sprachen, hell und dunkel. Neue Versionen werden in den Einstellungen gesucht, geprüft und installiert.
 
 ## Es schaut nach. Du entscheidest.
 
@@ -73,7 +73,7 @@ Auf Englisch und Spanisch, hell und dunkel. Neue Versionen werden in den Einstel
 
 ## Herunterladen
 
-1. Lade `RustyManager-…-x64.exe` aus der neuesten Version.
+1. Lade `RustyManager-…-x64.exe` aus der neuesten Version, oder die Datei `arm64` für einen PC mit ARM-Prozessor.
 2. Öffne sie. Es gibt nichts zu installieren, und ein Administrator ist nicht nötig.
 3. Soll es jeden Tag da sein, schalte in den Einstellungen den Start mit Windows ein. Neue Versionen installierst du auch dort.
 
@@ -86,7 +86,7 @@ Auf Englisch und Spanisch, hell und dunkel. Neue Versionen werden in den Einstel
 GitHub baut jede Version aus diesem Code. So prüfst du deine:
 
 ```sh
-gh attestation verify RustyManager-0.2.0-x64.exe -R iagoesteevezz/rustyManager
+gh attestation verify RustyManager-0.3.0-x64.exe -R iagoesteevezz/rustyManager
 ```
 
 **Entfernen:** Schalte in den Einstellungen den Start mit Windows aus, klicke mit der rechten Maustaste auf das Symbol, beende es und lösche die Datei. Nichts läuft weiter. Deine Auswahl liegt in `%LOCALAPPDATA%\RustyManager`; auch das kannst du löschen.

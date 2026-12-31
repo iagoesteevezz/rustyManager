@@ -399,12 +399,12 @@ pub(super) mod capture {
     fn capture_for_the_site() {
         let dir = sys::test_dir("capture-site");
         let icon = crate::app::icon(25).and_then(sys::icon_pixels).unwrap();
-        for lang in [Lang::English, Lang::Spanish] {
+        for (lang, code, _) in crate::lang::LANGS {
             std::thread::scope(|scope| {
-                for page in [Page::Home, Page::Health, Page::Storage, Page::Cleanup, Page::Processes, Page::Protection, Page::Tools] {
+                for page in [Page::Home, Page::Health, Page::Storage, Page::Processes, Page::Protection, Page::Tools] {
                     let (dir, icon) = (dir.clone(), icon.clone());
                     scope.spawn(move || {
-                        shot(format!("site-{}-{}", page.word(), if lang == Lang::Spanish { "es" } else { "en" }), PANEL, false, move |mode| {
+                        shot(format!("site-{}-{code}", page.word()), PANEL, false, move |mode| {
                             let mut app = sample(&dir, lang);
                             app.settings.theme = mode;
                             app.page = page;

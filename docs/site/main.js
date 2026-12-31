@@ -12,8 +12,6 @@ const $ = id => document.getElementById(id);
 
 /* Language: the one of the link (?lang=es), the one chosen before, or the one of the browser */
 const menu = $("lang"), choices = [...document.querySelectorAll("#langs button")], groups = $("groups"), stage = $("stage");
-// Those with pictures of their own: the languages of the published program.
-const picture = code => code === "es" ? "es" : "en";
 let watching = [];
 const closest = tag => choices.map(b => b.lang).find(l => tag && l.slice(0, 2) === tag.slice(0, 2).toLowerCase());
 function speak(code) {
@@ -33,7 +31,7 @@ function speak(code) {
       e.setAttribute(name, text?.[e.dataset[key]] ?? e.dataset.was);
     }
   }
-  for (const e of document.querySelectorAll("[data-shot]")) e.src = `site/${e.dataset.shot}-${picture(code)}.webp`;
+  for (const e of document.querySelectorAll("[data-shot]")) e.src = `site/${e.dataset.shot}-${code}.webp`;
   shelf(code);
   $("clock").textContent = new Date().toLocaleTimeString(code, { hour: "numeric", minute: "2-digit" }) + "\n" + new Date().toLocaleDateString(code);
 }
@@ -56,7 +54,7 @@ menu.addEventListener("focusout", e => e.relatedTarget && !menu.contains(e.relat
 function shelf(code) {
   watching.forEach(w => w.disconnect());
   const all = GROUPS.map((g, i) => [...(TEXT[code]?.groups[i] ?? [g[0], g[1], g[3]]), g[2]]);
-  const shot = name => `<img src="site/${name}-${picture(code)}.webp" width="570" height="830" loading="lazy" alt="">`;
+  const shot = name => `<img src="site/${name}-${code}.webp" width="570" height="830" loading="lazy" alt="">`;
   groups.innerHTML = all.map(([title, text, list, name]) => `<div class="group"><h3>${title}</h3><p>${text}</p><ul>${list.map(x => `<li>${x}</li>`).join("")}</ul>${shot(name)}</div>`).join("");
   stage.innerHTML = GROUPS.map(g => shot(g[2])).join("");
   const pictures = [...stage.children];
