@@ -107,7 +107,8 @@ fn tile(ui: &mut Ui, r: Rect, glyph: char, title: &str, line: &str, value: &str)
     ui.touch(id, r, 4., st);
     let (x, w) = (r.x + 16., r.w - 32.);
     ui.say(title, STRONG, x, r.y + 14. + STRONG.line() / 2., w - 26., ui.th.ink);
-    ui.icon(glyph, 20., r.right() - 26., r.y + 15. + STRONG.line() / 2., ui.th.ink);
+    let t = ui.anim(id_of(id, "lit"), st.hover as u8 as f32, 140.);
+    ui.icon(glyph, 20., r.right() - 26., r.y + 15. + STRONG.line() / 2., ui.lit(t));
     let y = r.bottom() - 12. - 2. * CAPTION.line();
     ui.say(line, CAPTION, x, y + CAPTION.line() / 2., w, ui.th.ink2);
     ui.say(value, CAPTION, x, y + CAPTION.line() * 1.5, w, if ui.th.contrast { ui.th.ink } else { ui.th.accent });
@@ -142,8 +143,8 @@ fn hero(ui: &mut Ui, c: &mut Col) -> bool {
     let y = r.cy() - (h1 + h2) / 2.;
     ui.paragraph(title, style, text_x, y, w, ui.th.ink);
     ui.paragraph(desc, CAPTION, text_x, y + h1, w, ui.th.ink2);
-    let lean = 3. * ui.anim(id_of(id, "lean"), st.hover as u8 as f32, 200.);
-    ui.icon('\u{E76C}', 12., r.right() - 24. + lean, r.cy(), ui.th.ink);
+    let t = ui.anim(id_of(id, "lean"), st.hover as u8 as f32, 200.);
+    ui.icon('\u{E76C}', 12., r.right() - 24. + 3. * t, r.cy(), ui.lit(t));
     ui.ring(st, r, 4.);
     ui.clicked(id)
 }

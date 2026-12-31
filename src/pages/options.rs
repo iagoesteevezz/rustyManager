@@ -140,7 +140,9 @@ impl App {
         }
         if self.group(ui, c, 4, '\u{E946}', tr("About", "Acerca de")) {
             cards::plain(ui, c, tr("Not affiliated with Microsoft. Windows is a trademark of Microsoft.", "Sin relación con Microsoft. Windows es una marca de Microsoft."));
-            if cards::link_card(ui, c, Card { title: tr("Source code", "Código fuente"), ..Default::default() }, '\u{E8A7}') {
+            // The same page for both: only the user can give the star.
+            let star = cards::link_card(ui, c, Card { title: tr("Star on GitHub", "Estrella en GitHub"), desc: tr("It helps others find RustyManager.", "Ayuda a que otros encuentren RustyManager."), ..Default::default() }, '\u{E734}');
+            if cards::link_card(ui, c, Card { title: tr("Source code", "Código fuente"), ..Default::default() }, '\u{E8A7}') || star {
                 super::open(REPOSITORY);
             }
         }

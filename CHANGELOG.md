@@ -5,6 +5,7 @@
 - **Eight languages:** French, German, Italian, Portuguese (Brazil), Japanese and Simplified Chinese join English and Spanish. Choose it in Settings, or follow the one of Windows.
 - **ARM64:** a version for PCs with an ARM processor, such as those with Snapdragon.
 - **New versions:** a notification tells you when there is one, without having to switch it on. It asks GitHub once a day, or again in an hour if there is no connection. Settings can switch it off.
+- **Icons** turn blue under the pointer.
 
 ## 0.2.0 - 2026-12-31
 

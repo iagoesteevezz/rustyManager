@@ -67,8 +67,8 @@ pub fn link_card(ui: &mut Ui, c: &mut Col, what: Card, sign: char) -> bool {
     let st = ui.node(id, r, Role::Button, what.title, true, 0);
     ui.label = Default::default();
     ui.touch(id, r, 4., st);
-    let lean = 3. * ui.anim(id_of(id, "lean"), st.hover as u8 as f32, 200.);
-    ui.icon(sign, 12., r.right() - 24. + lean, r.cy(), ui.th.ink);
+    let t = ui.anim(id_of(id, "lean"), st.hover as u8 as f32, 200.);
+    ui.icon(sign, 12., r.right() - 24. + 3. * t, r.cy(), ui.lit(t));
     ui.ring(st, r, 4.);
     ui.clicked(id)
 }

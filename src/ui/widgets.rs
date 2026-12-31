@@ -622,7 +622,7 @@ impl Ui {
         }
         let ink = if current || st.hover { th.ink } else { th.ink2 };
         let wide = r.w > 60.;
-        self.icon(icon, 16., if wide { r.x + 22. } else { r.cx() }, r.cy(), ink);
+        self.icon(icon, 16., if wide { r.x + 22. } else { r.cx() }, r.cy(), if th.contrast || current { ink } else { th.ink2.mix(th.accent, h) });
         if wide {
             self.say(label, BODY, r.x + 42., r.cy(), r.w - 50., ink);
         } else {
@@ -640,14 +640,14 @@ impl Ui {
         let th = self.th.clone();
         let (on, h) = (self.anim(id_of(id, "bar"), current as u8 as f32, 220.), self.anim(id_of(id, "hover"), (st.hover && !current) as u8 as f32, 140.));
         self.fill(r.inset(4., 1.), 6., th.hover.alpha(h.max(0.8 * on)));
-        let ink = if th.contrast { th.ink } else { th.ink.mix(th.accent, on) };
+        let (ink, lit) = (self.lit(on), self.lit(h.max(on)));
         let small = Style { size: 11., ..if current { STRONG } else { CAPTION } };
         let w = self.measure(label, small);
         if w <= r.w - 2. && small.line() <= 22. {
-            self.glyph(icon, 20., r.cx(), r.y + 19., ink, 0., 1. + 0.08 * h.max(on));
+            self.icon(icon, 20., r.cx(), r.y + 19., lit);
             self.say(label, small, r.cx() - w / 2., r.y + 41., w + 1., ink);
         } else {
-            self.icon(icon, 20., r.cx(), r.cy(), ink);
+            self.icon(icon, 20., r.cx(), r.cy(), lit);
             self.tip(id, label);
         }
         self.ring(st, r.inset(3., 3.), 4.);
