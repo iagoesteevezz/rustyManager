@@ -452,6 +452,7 @@
  "While this is on, small windows that other apps open on top, next to the clock, are listed here. Nothing is closed until you switch that window on, and closing it is like pressing its X. Ads inside web pages are not blocked.": "Solange dies an ist, werden hier kleine Fenster notiert, die andere Apps im Vordergrund neben der Uhr öffnen. Nichts wird geschlossen, bis du das jeweilige Fenster einschaltest, und das Schließen ist wie ein Klick auf sein X. Werbung in Webseiten wird nicht blockiert.",
  "Widgets button": "Widgets-Schaltfläche",
  "Will no longer start with Windows:": "Starten nicht mehr mit Windows:",
+ "Window background": "Fensterhintergrund",
  "Window without a fixed title": "Fenster ohne festen Titel",
  "Windows Update is using it now.": "Windows Update benutzt es gerade.",
  "Windows and its services, and what other users have open. They can't be closed from here.": "Windows und seine Dienste, und was andere Benutzer offen haben. Von hier aus nicht zu schließen.",

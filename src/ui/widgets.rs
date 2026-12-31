@@ -647,6 +647,10 @@ impl Ui {
             self.icon(icon, 20., r.cx(), r.y + 19., lit);
             self.say(label, small, r.cx() - w / 2., r.y + 41., w + 1., ink);
         } else {
+            // With text of the usual size every name has to fit.
+            if text_scale() <= 1. {
+                self.cut.push(label.to_string());
+            }
             self.icon(icon, 20., r.cx(), r.cy(), lit);
             self.tip(id, label);
         }

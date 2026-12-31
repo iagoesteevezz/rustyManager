@@ -117,7 +117,7 @@ impl App {
             }
             const MATERIALS: [Material; 4] = [Material::Mica, Material::MicaAlt, Material::Acrylic, Material::Solid];
             let names = ["Mica", "Mica Alt", tr("Acrylic", "Acrílico"), tr("Solid", "Liso")];
-            if let Some(i) = cards::choice(ui, c, Card { title: tr("Background", "Fondo"), ..Default::default() }, &names, MATERIALS.iter().position(|m| *m == self.settings.material).unwrap_or(0)) {
+            if let Some(i) = cards::choice(ui, c, Card { title: tr("Window background", "Fondo de las ventanas"), ..Default::default() }, &names, MATERIALS.iter().position(|m| *m == self.settings.material).unwrap_or(0)) {
                 self.change(|s| s.material = MATERIALS[i]);
             }
             let langs: Vec<Lang> = lang::LANGS.iter().map(|l| l.0).chain([Lang::System]).collect();
