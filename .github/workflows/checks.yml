@@ -12,9 +12,11 @@ permissions:
 
 jobs:
   checks:
-    runs-on: windows-latest
-    env:
-      RUSTUP_TOOLCHAIN: stable-x86_64-pc-windows-gnullvm
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [windows-latest, windows-11-arm]
+    runs-on: ${{ matrix.os }}
     steps:
       - uses: actions/checkout@v4
       - uses: ./.github/toolchain
@@ -25,13 +27,23 @@ jobs:
       - if: ${{ !cancelled() }}
         run: cargo build --release --locked
         shell: bash
+      # It has to tell of the published version and install it. shortcut: only x64, until a release has a file for ARM.
+      - name: Build one that thinks it is older
+        if: ${{ !cancelled() && matrix.os == 'windows-latest' }}
+        run: |
+          mkdir older && cp target/release/rustymanager.exe older/now.exe
+          sed -i '0,/^version = .*/s//version = "0.0.1"/' Cargo.toml
+          cargo build --release
+          mv target/release/rustymanager.exe older/rustymanager.exe && mv older/now.exe target/release/rustymanager.exe
+          git checkout Cargo.toml Cargo.lock
+        shell: bash
       - name: Use it for real
         if: ${{ !cancelled() }}
         shell: powershell
         timeout-minutes: 15
-        run: .github/try.ps1 "$PWD\target\release\rustymanager.exe"
+        run: .github/try.ps1 "$PWD\target\release\rustymanager.exe" "$PWD\older\rustymanager.exe"
       - uses: actions/upload-artifact@v4
         if: always()
         with:
-          name: shots
+          name: shots-${{ matrix.os }}
           path: shots

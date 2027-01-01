@@ -123,6 +123,8 @@ pub struct Installed {
     pub size: u64,
     /// "YYYYMMDD", or empty.
     pub date: String,
+    /// The day it was last opened from Windows, written the same way; empty if there is no record.
+    pub opened: String,
     pub icon: Option<PathBuf>,
     /// The uninstall command; empty for a Store app.
     pub command: String,
@@ -163,6 +165,7 @@ pub fn entries(places: &Places) -> Vec<Installed> {
                 version: string("DisplayVersion"),
                 size: u64::from(number("EstimatedSize")) * 1024,
                 date: Some(string("InstallDate")).filter(|d| d.len() == 8 && d.bytes().all(|b| b.is_ascii_digit())).unwrap_or_default(),
+                opened: String::new(),
                 icon: icon_file(&string("DisplayIcon")),
                 folder: (!folder.is_empty()).then(|| folder.into()),
                 key,
@@ -181,8 +184,71 @@ pub fn installed(places: &Places) -> Vec<Installed> {
     if places.packages {
         crate::sys::log_err("list Store apps", packages(&mut all));
     }
+    let record = record(&places.user);
+    for app in &mut all {
+        app.opened = last_opened(app, places, &record).and_then(local_day).unwrap_or_default();
+    }
     all.sort_by_cached_key(|a| a.name.to_lowercase());
     all
+}
+
+/// Where Explorer writes what the user opens from it, Start or the taskbar: programs, and shortcuts.
+const OPENED: [&str; 2] = ["{CEBFF5CD-ACE2-4F4F-9178-9926F41749EA}", "{F4E57C4B-2036-45F0-A9AB-443BCFE33D9F}"];
+
+/// What was opened, in lower case, and when. Windows hides the names by moving each letter 13 places.
+fn record(user: &Hive) -> Vec<(String, i64)> {
+    let mut folders = std::collections::HashMap::new();
+    let mut out = vec![];
+    for id in OPENED {
+        let values = user.open(&format!(r"Software\Microsoft\Windows\CurrentVersion\Explorer\UserAssist\{id}\Count")).map(|k| k.values()).unwrap_or_default();
+        for (name, _, data) in values {
+            let Some(time) = data.get(60..68).and_then(|t| Some(i64::from_le_bytes(t.try_into().ok()?))).filter(|t| *t > 0) else { continue };
+            let turn = |c: char, a: u8| ((c as u8 - a + 13) % 26 + a) as char;
+            let name: String = name.chars().map(|c| match c { 'a'..='z' => turn(c, b'a'), 'A'..='Z' => turn(c, b'A'), _ => c }).collect();
+            // `{ID of a folder}\rest`.
+            let name = match name.split_once('\\') {
+                Some((id, rest)) if id.starts_with('{') => match folders.entry(id.to_string()).or_insert_with(|| known_folder(id)) {
+                    Some(folder) => format!("{folder}\\{rest}"),
+                    None => name,
+                },
+                _ => name,
+            };
+            out.push((name.to_lowercase(), time));
+        }
+    }
+    out
+}
+
+fn known_folder(id: &str) -> Option<String> {
+    unsafe {
+        let id = CLSIDFromString(PCWSTR(wide(id).as_ptr())).ok()?;
+        let path = SHGetKnownFolderPath(&id, KF_FLAG_DEFAULT, None).ok()?;
+        let text = path.to_string().ok();
+        CoTaskMemFree(Some(path.0 as *const _));
+        text
+    }
+}
+
+/// The last time something of the app was opened: a program in its folder, a shortcut with its name, or the Store app.
+fn last_opened(app: &Installed, places: &Places, record: &[(String, i64)]) -> Option<i64> {
+    let newest = |is: &dyn Fn(&str) -> bool| record.iter().filter(|(name, _)| is(name)).map(|r| r.1).max();
+    if app.source == Source::Package {
+        // "Name_1.0_x64__publisher" is opened as "Name_publisher!App".
+        let (name, publisher) = (app.key.split('_').next()?, app.key.rsplit('_').next()?);
+        let family = format!("{name}_{publisher}!").to_lowercase();
+        return newest(&|n| n.starts_with(&family));
+    }
+    let uninstaller = command_line(&app.command).map(|(p, _)| p);
+    let own = |dir: &Path| {
+        let dir = steps(dir)?;
+        let taken = |list: &[PathBuf]| list.iter().filter_map(|p| steps(p)).any(|p| p.starts_with(&dir));
+        let foreign = places.closed.iter().filter_map(|p| steps(p)).any(|p| dir.starts_with(&p));
+        (dir.len() > 1 && !foreign && !taken(&places.shared) && !taken(&places.closed)).then(|| format!("{}\\", dir.join("\\").replacen('\\', ":\\", 1)))
+    };
+    let parent = |p: &Option<PathBuf>| own(p.as_deref()?.parent()?);
+    let folders: Vec<String> = [app.folder.as_deref().and_then(own), parent(&app.icon), parent(&uninstaller)].into_iter().flatten().collect();
+    let (link, uninstaller) = (format!("\\{}.lnk", app.name.to_lowercase()), uninstaller.map(|p| p.to_string_lossy().to_lowercase()));
+    newest(&|n| n.ends_with(&link) || Some(n) != uninstaller.as_deref() && folders.iter().any(|f| n.starts_with(f)))
 }
 
 /// The file of a `DisplayIcon` such as `"C:\App\app.exe",0`. A network one is not read.
@@ -221,6 +287,7 @@ fn packages(all: &mut Vec<Installed>) -> windows::core::Result<()> {
                 version: format!("{}.{}.{}.{}", version.Major, version.Minor, version.Build, version.Revision),
                 size: 0,
                 date: package.InstalledDate().ok().and_then(|d| date_of(d.universal_time)).unwrap_or_default(),
+                opened: String::new(),
                 icon: None,
                 command: String::new(),
                 folder: None,
@@ -233,6 +300,14 @@ fn packages(all: &mut Vec<Installed>) -> windows::core::Result<()> {
         }
     }
     Ok(())
+}
+
+/// The same as `date_of`, for the clock of this PC.
+fn local_day(time: i64) -> Option<String> {
+    let file = FILETIME { dwLowDateTime: time as u32, dwHighDateTime: (time >> 32) as u32 };
+    let mut local = FILETIME::default();
+    unsafe { windows::Win32::Storage::FileSystem::FileTimeToLocalFileTime(&file, &mut local) }.ok()?;
+    date_of((i64::from(local.dwHighDateTime) << 32) | i64::from(local.dwLowDateTime))
 }
 
 /// "YYYYMMDD" of a time as Windows counts it.
@@ -690,6 +765,39 @@ pub(crate) mod tests {
     }
 
     #[test]
+    fn when_each_app_was_last_opened() {
+        let fake = Fake::new("last-opened");
+        let day = |n: i64| 134_000_000_000_000_000 + n * 864_000_000_000;
+        let rot = |s: &str| s.chars().map(|c| match c { 'a'..='z' => ((c as u8 - b'a' + 13) % 26 + b'a') as char, 'A'..='Z' => ((c as u8 - b'A' + 13) % 26 + b'A') as char, _ => c }).collect::<String>();
+        let opened = |list: usize, name: &str, time: i64| {
+            let mut data = vec![0; 72];
+            data[60..68].copy_from_slice(&time.to_le_bytes());
+            let key = format!(r"Software\Microsoft\Windows\CurrentVersion\Explorer\UserAssist\{}\Count", OPENED[list]);
+            fake.places.user.create(&key).unwrap().put(&rot(name), REG_BINARY, &data).unwrap();
+        };
+        let at = |rel: &str| fake.dir.join(rel);
+        let text = |rel: &str| at(rel).to_str().unwrap().to_string();
+        let own = folder(&at(r"Program Files\Editor"));
+        fs::write(own.join("unins.exe"), "x").unwrap();
+        opened(0, &text(r"Program Files\EDITOR\bin\edit.exe"), day(1));
+        opened(0, &text(r"Program Files\Editor\unins.exe"), day(9));
+        opened(0, &text(r"Program Files\Editor 2\edit.exe"), day(8));
+        opened(1, r"{no such folder}\Player.lnk", day(3));
+        opened(0, "Sample.Notes_abc!App", day(4));
+        opened(0, "UEME_CTLSESSION", 0);
+        let record = record(&fake.places.user);
+        let of = |app: &Installed| last_opened(app, &fake.places, &record);
+        let editor = Installed { command: format!("\"{}\"", text(r"Program Files\Editor\unins.exe")), ..app("Editor", "", None) };
+        assert_eq!(of(&editor), Some(day(1)), "by the folder of its uninstaller, which does not count itself");
+        assert_eq!(of(&app("Editor", "", Some(own))), Some(day(9)), "by its own folder");
+        assert_eq!(of(&app("Player", "", None)), Some(day(3)), "by its shortcut");
+        assert_eq!(of(&Installed { source: Source::Package, key: "Sample.Notes_1.0_x64__abc".into(), ..app("Notes", "", None) }), Some(day(4)));
+        assert_eq!(of(&app("Other", "", Some(at("Program Files")))), None, "a shared folder says nothing");
+        fake.app("e", &[("DisplayName", "Player"), ("UninstallString", "u.exe")]);
+        assert_eq!(installed(&fake.places)[0].opened, local_day(day(3)).unwrap());
+    }
+
+    #[test]
     fn the_list_is_the_one_of_windows() {
         let fake = Fake::new("uninstall-list");
         fake.app("good", &[("DisplayName", "beta"), ("UninstallString", "u.exe"), ("Publisher", "Sample"), ("DisplayVersion", "2.0"), ("InstallDate", "20260131"), ("DisplayIcon", "\"C:\\Sample\\a.exe\",-3"), ("InstallLocation", "\"C:\\Sample\"")]);
@@ -716,7 +824,7 @@ pub(crate) mod tests {
     }
 
     fn app(name: &str, publisher: &str, folder: Option<PathBuf>) -> Installed {
-        Installed { source: Source::User, key: "gone".into(), name: name.into(), publisher: publisher.into(), version: String::new(), size: 0, date: String::new(), icon: None, command: "u.exe".into(), folder, hidden: false }
+        Installed { source: Source::User, key: "gone".into(), name: name.into(), publisher: publisher.into(), version: String::new(), size: 0, date: String::new(), opened: String::new(), icon: None, command: "u.exe".into(), folder, hidden: false }
     }
 
     fn other(name: &str, publisher: &str, folder: Option<PathBuf>) -> Installed {

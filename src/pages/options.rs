@@ -67,13 +67,11 @@ impl App {
                 Err(e) => *state = Update::Failed(e),
             }
         }
-        let spanish = lang::spanish();
         let (desc, label, kind) = match &*state {
             Update::Unasked => (tr("Ask GitHub if there is a new version.", "Pregunta a GitHub si hay una versión nueva.").to_string(), tr("Check", "Buscar"), Kind::Standard),
             Update::Asking(_) => (tr("Asking GitHub…", "Preguntando a GitHub…").into(), tr("Check", "Buscar"), Kind::Standard),
             Update::None => (tr("This is the latest version.", "Es la última versión.").into(), tr("Check", "Buscar"), Kind::Standard),
-            Update::New(new) if spanish => (format!("Ya está la {}. RustyManager se descarga y se vuelve a abrir.", new.version), "Actualizar", Kind::Accent),
-            Update::New(new) => (format!("{} is out. RustyManager downloads it and opens again.", new.version), "Update", Kind::Accent),
+            Update::New(new) => (fill(tr("{0} is out. RustyManager downloads it and opens again.", "Ya está la {0}. RustyManager se descarga y se vuelve a abrir."), &[&new.version]), tr("Update", "Actualizar"), Kind::Accent),
             Update::Getting(_) => (tr("Downloading the new version…", "Descargando la versión nueva…").into(), tr("Update", "Actualizar"), Kind::Accent),
             Update::Failed(e) => (format!("{} {e}", tr("It could not be done; nothing has changed.", "No se ha podido; no ha cambiado nada.")), tr("Try again", "Reintentar"), Kind::Standard),
         };
@@ -119,13 +117,13 @@ impl App {
             }
             const MATERIALS: [Material; 4] = [Material::Mica, Material::MicaAlt, Material::Acrylic, Material::Solid];
             let names = ["Mica", "Mica Alt", tr("Acrylic", "Acrílico"), tr("Solid", "Liso")];
-            if let Some(i) = cards::choice(ui, c, Card { title: tr("Background", "Fondo"), ..Default::default() }, &names, MATERIALS.iter().position(|m| *m == self.settings.material).unwrap_or(0)) {
+            if let Some(i) = cards::choice(ui, c, Card { title: tr("Window background", "Fondo de las ventanas"), ..Default::default() }, &names, MATERIALS.iter().position(|m| *m == self.settings.material).unwrap_or(0)) {
                 self.change(|s| s.material = MATERIALS[i]);
             }
-            const LANGS: [Lang; 3] = [Lang::English, Lang::Spanish, Lang::System];
-            let names = ["English", "Español", tr("Windows' own", "El de Windows")];
-            if let Some(i) = cards::choice(ui, c, Card { title: tr("Language", "Idioma"), ..Default::default() }, &names, LANGS.iter().position(|l| *l == self.settings.lang).unwrap_or(0)) {
-                self.change(|s| s.lang = LANGS[i]);
+            let langs: Vec<Lang> = lang::LANGS.iter().map(|l| l.0).chain([Lang::System]).collect();
+            let names: Vec<&str> = lang::LANGS.iter().map(|l| l.2).chain([tr("Windows' own", "El de Windows")]).collect();
+            if let Some(i) = cards::choice(ui, c, Card { title: tr("Language", "Idioma"), ..Default::default() }, &names, langs.iter().position(|l| *l == self.settings.lang).unwrap_or(0)) {
+                self.change(|s| s.lang = langs[i]);
             }
         }
         if self.group(ui, c, 2, '\u{EA8F}', tr("Notices", "Avisos")) {
@@ -133,7 +131,7 @@ impl App {
             self.flag(ui, c, Flag::RemindLeftovers, tr("Leftovers of uninstalled apps", "Restos de apps desinstaladas"), tr("Tells you if an app leaves things behind.", "Te avisa si una app deja cosas atrás."));
         }
         if self.group(ui, c, 3, '\u{E72E}', tr("Privacy", "Privacidad")) {
-            cards::plain(ui, c, tr("RustyManager does not collect anything. It uses the Internet only when you ask: to look for new versions, check the network, measure the speed, open a page, and search or translate text, which goes to DuckDuckGo or Google. What you choose is kept in a folder of yours.", "RustyManager no recopila nada. Solo usa Internet cuando se lo pides: para buscar versiones nuevas, comprobar la red, medir la velocidad, abrir una página y buscar o traducir un texto, que va a DuckDuckGo o a Google. Lo que eliges se guarda en una carpeta tuya."));
+            cards::plain(ui, c, tr("RustyManager does not collect anything. Once a day it asks GitHub for a new version, unless you switch that off in General. For the rest it uses the Internet only when you ask: to check the network, measure the speed, open a page, and search or translate text, which goes to DuckDuckGo or Google. What you choose is kept in a folder of yours.", "RustyManager no recopila nada. Una vez al día pregunta a GitHub si hay una versión nueva, salvo que lo apagues en General. Para lo demás, solo usa Internet cuando se lo pides: para comprobar la red, medir la velocidad, abrir una página y buscar o traducir un texto, que va a DuckDuckGo o a Google. Lo que eliges se guarda en una carpeta tuya."));
             if cards::link_card(ui, c, Card { title: tr("Open its folder", "Abrir su carpeta"), ..Default::default() }, '\u{E8A7}') {
                 // It is made the first time something is saved.
                 let _ = std::fs::create_dir_all(&self.world.dir);
@@ -142,7 +140,9 @@ impl App {
         }
         if self.group(ui, c, 4, '\u{E946}', tr("About", "Acerca de")) {
             cards::plain(ui, c, tr("Not affiliated with Microsoft. Windows is a trademark of Microsoft.", "Sin relación con Microsoft. Windows es una marca de Microsoft."));
-            if cards::link_card(ui, c, Card { title: tr("Source code", "Código fuente"), ..Default::default() }, '\u{E8A7}') {
+            // The same page for both: only the user can give the star.
+            let star = cards::link_card(ui, c, Card { title: tr("Star on GitHub", "Estrella en GitHub"), desc: tr("It helps others find RustyManager.", "Ayuda a que otros encuentren RustyManager."), ..Default::default() }, '\u{E734}');
+            if cards::link_card(ui, c, Card { title: tr("Source code", "Código fuente"), ..Default::default() }, '\u{E8A7}') || star {
                 super::open(REPOSITORY);
             }
         }

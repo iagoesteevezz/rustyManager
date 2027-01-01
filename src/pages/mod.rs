@@ -21,7 +21,7 @@ pub use files::FilesWindow;
 
 use crate::{
     clean::Places,
-    lang::{self, count, size, tr},
+    lang::{self, count, fill, size, tr},
     settings::{Flag, Settings},
     startup::Roots,
     sys,

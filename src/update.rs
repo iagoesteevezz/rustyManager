@@ -2,7 +2,7 @@
 //! place, so its shortcut and its start with Windows keep working.
 use crate::{files, http, pages::REPOSITORY, sys};
 use serde_json::Value;
-use std::{fs, io, path::{Path, PathBuf}};
+use std::{fs, io::{self, Write}, path::{Path, PathBuf}};
 
 /// A version newer than this one.
 #[derive(Clone, PartialEq, Debug)]
@@ -21,9 +21,11 @@ impl Release {
 }
 
 const MOST: usize = 64 << 20;
+/// The processor this program is for, as the files of a release name it.
+const ARCH: &str = if cfg!(target_arch = "aarch64") { "arm64" } else { "x64" };
 
 /// `v1.2.3` as numbers; `None` for anything else, such as a version for testing.
-fn numbers(text: &str) -> Option<[u32; 3]> {
+pub fn numbers(text: &str) -> Option<[u32; 3]> {
     let mut parts = text.strip_prefix('v').unwrap_or(text).split('.').map(|n| n.parse().ok());
     let all = [parts.next()??, parts.next()??, parts.next()??];
     parts.next().is_none().then_some(all)
@@ -38,7 +40,7 @@ fn judge(answer: &str, current: &str) -> Result<Option<Release>, String> {
         return Ok(None);
     }
     let version = tag.trim_start_matches('v').to_string();
-    let name = format!("RustyManager-{version}-x64.exe");
+    let name = format!("RustyManager-{version}-{ARCH}.exe");
     let file = v["assets"].as_array().into_iter().flatten().find(|a| a["name"] == name.as_str()).ok_or(format!("{name} is not there"))?;
     let path = format!("{}/releases/download/{tag}/{name}", REPOSITORY.trim_start_matches("https://github.com"));
     let sha256 = file["digest"].as_str().and_then(|d| d.strip_prefix("sha256:")).filter(|d| d.len() == 64).ok_or("no SHA-256")?;
@@ -50,6 +52,31 @@ pub fn check() -> Result<Option<Release>, String> {
     let path = REPOSITORY.replace("https://github.com", "/repos") + "/releases/latest";
     let answer = http::get("api.github.com", &path, 1 << 20).map_err(|e| e.to_string())?;
     judge(&String::from_utf8_lossy(&answer), env!("CARGO_PKG_VERSION"))
+}
+
+/// The argument of the process that only asks.
+pub const ASK: &str = "--new-version";
+
+/// What that process does: prints the newer version, if there is one.
+pub fn answer() -> i32 {
+    match check() {
+        Ok(new) => {
+            let _ = write!(io::stdout(), "{}", new.map_or_else(String::new, |n| n.version));
+            0
+        }
+        Err(_) => 1,
+    }
+}
+
+/// Asks from another process, as what Windows loads for HTTPS stays in memory: over 1 MB. `Err` if there was no answer. Blocks.
+pub fn ask() -> io::Result<Option<String>> {
+    let done = std::env::current_exe().and_then(|exe| std::process::Command::new(exe).arg(ASK).output())?;
+    told(done.status.success(), &done.stdout)
+}
+
+fn told(answered: bool, version: &[u8]) -> io::Result<Option<String>> {
+    let version = String::from_utf8_lossy(version);
+    if answered { Ok(numbers(&version).map(|_| version.into_owned())) } else { Err(io::Error::other("no answer")) }
 }
 
 /// Downloads it and puts it in the place of `exe`, which may be running. Blocks.
@@ -94,17 +121,25 @@ mod tests {
     fn takes_only_a_newer_version_of_this_program() {
         let digest = format!("sha256:{}", "AB".repeat(32));
         let answer = |tag: &str, name: &str, digest: &str| format!(r#"{{"tag_name": "{tag}", "assets": [{{"name": "notes.txt"}}, {{"name": "{name}", "digest": "{digest}", "browser_download_url": "https://example.com/x"}}]}}"#);
-        let name = "RustyManager-0.10.0-x64.exe";
+        let name = &*format!("RustyManager-0.10.0-{ARCH}.exe");
+        let other = if ARCH == "x64" { "RustyManager-0.10.0-arm64.exe" } else { "RustyManager-0.10.0-x64.exe" };
         let found = judge(&answer("v0.10.0", name, &digest), "0.9.1").unwrap().unwrap();
         // Built here: where the answer points to is never followed.
         assert_eq!(found, Release { version: "0.10.0".into(), path: format!("/iagoesteevezz/rustyManager/releases/download/v0.10.0/{name}"), sha256: "ab".repeat(32) });
         for current in ["0.10.0", "0.10.1", "1.0.0"] {
             assert_eq!(judge(&answer("v0.10.0", name, &digest), current), Ok(None));
         }
-        for (tag, name, digest) in [("v0.10.0", "other.exe", &*digest), ("v0.10.0", name, ""), ("latest", name, &*digest), ("v0.10.0/..", name, &*digest)] {
+        for (tag, name, digest) in [("v0.10.0", other, &*digest), ("v0.10.0", name, ""), ("latest", name, &*digest), ("v0.10.0/..", name, &*digest)] {
             assert!(judge(&answer(tag, name, digest), "0.9.1").is_err(), "{tag} {name} {digest}");
         }
         assert!(judge(r#"{"message": "rate limit"}"#, "0.9.1").is_err());
+    }
+
+    #[test]
+    fn the_other_process_tells_a_version_nothing_or_no_answer() {
+        assert_eq!(told(true, b"0.10.0").unwrap(), Some("0.10.0".into()));
+        assert_eq!(told(true, b"").unwrap(), None);
+        assert!(told(false, b"").is_err());
     }
 
     #[test]

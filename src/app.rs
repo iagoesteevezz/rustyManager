@@ -169,6 +169,9 @@ mod real {
             let (Some((source, on, id)), Some(roots)) = (request(&args), Roots::real()) else { return 1 };
             return code(startup::set(&roots, source, id, on));
         }
+        if args.first().is_some_and(|a| a == crate::update::ASK) {
+            return crate::update::answer();
+        }
         // Elevated: before anything of the user's is read or written.
         if args.first().is_some_and(|a| a == clean::HELPER) {
             let Some((kinds, days)) = clean::request(&args) else { return 1 };

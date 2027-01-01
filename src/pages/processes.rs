@@ -77,13 +77,12 @@ impl State {
 }
 
 fn told(name: &str, way: Way, c: Closed) -> (Tone, String) {
-    let es = lang::spanish();
     if c.refused > 0 && c.done == 0 {
-        return (Tone::Warn, if es { format!("Windows no ha dejado cerrar {name}.") } else { format!("Windows did not let us close {name}.") });
+        return (Tone::Warn, fill(tr("Windows did not let us close {0}.", "Windows no ha dejado cerrar {0}."), &[&name]));
     }
     match way {
-        Way::Ask if c.done > 0 => (Tone::Info, if es { format!("Le hemos pedido a {name} que se cierre. Si tiene algo sin guardar, te preguntará en su ventana.") } else { format!("{name} was asked to close. If something is not saved, it will ask you in its window.") }),
-        _ => (Tone::Good, if es { format!("{name} ya está cerrado.") } else { format!("{name} is closed.") }),
+        Way::Ask if c.done > 0 => (Tone::Info, fill(tr("{0} was asked to close. If something is not saved, it will ask you in its window.", "Le hemos pedido a {0} que se cierre. Si tiene algo sin guardar, te preguntará en su ventana."), &[&name])),
+        _ => (Tone::Good, fill(tr("{0} is closed.", "{0} ya está cerrado."), &[&name])),
     }
 }
 
@@ -195,8 +194,7 @@ impl App {
             ui.set_focus(id_of(ask, ("button", cancel)), ui.focus_ring);
         }
         let Some(a) = s.asking.as_ref().filter(|_| ui.is_open(ask)) else { return };
-        let es = lang::spanish();
-        let title = if es { format!("¿Cerrar {}?", a.name) } else { format!("Close {}?", a.name) };
+        let title = fill(tr("Close {0}?", "¿Cerrar {0}?"), &[&a.name]);
         let text = if a.windows {
             tr("Close asks it as its own X button does, so it can offer to save. Force ends it at once, and anything not saved is lost.", "Cerrar se lo pide como el botón X de su ventana, y así puede ofrecerte guardar. Forzar lo termina al momento y se pierde lo que no esté guardado.")
         } else {

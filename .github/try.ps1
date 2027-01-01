@@ -1,6 +1,6 @@
 # Uses the program as a person would, for real: it deletes, closes, uninstalls and changes Windows.
 # Only for the throwaway machines of GitHub.
-param($exe)
+param($exe, $older)
 if ($env:GITHUB_ACTIONS -ne 'true') { throw 'This changes the computer. It only runs on GitHub.' }
 Add-Type -AssemblyName UIAutomationClient, UIAutomationTypes, System.Drawing, System.Windows.Forms
 Add-Type @'
@@ -72,6 +72,9 @@ function Drag($x, $y, $x2, $y2) {
 }
 function Wait-Window($class, $s = 10) { $script:w = [IntPtr]::Zero; Until $class { $script:w = [N]::FindWindowW($class, [NullString]::Value); $script:w -ne [IntPtr]::Zero } $s; $script:w }
 
+# The ARM machines start with Windows' first questions about privacy, the Start menu and WSL over everything, which take the mouse.
+Get-Process WWAHost, UserOOBEBroker, CloudExperienceHost*, StartMenuExperienceHost, wsl -ErrorAction SilentlyContinue | % { "closed before starting: $($_.Name)"; $_ | Stop-Process -Force }
+Start-Sleep 3; Screen 'before'; "windows open: " + ((Get-Process | ? { $_.MainWindowHandle -ne 0 } | % { $_.Name }) -join ', ')
 (New-Object -ComObject Shell.Application).MinimizeAll(); Start-Sleep 1
 $run = 'Software\Microsoft\Windows\CurrentVersion\Run'
 $approved = 'Software\Microsoft\Windows\CurrentVersion\Explorer\StartupApproved'
@@ -168,10 +171,12 @@ Try-It 'a capture from the keyboard, copied' {
 Try-It 'tools for the text selected' {
   $o = [N]::FindWindowW('RustyManager.Overlay', [NullString]::Value); if ($o -ne [IntPtr]::Zero) { [void][N]::PostMessageW($o, 0x10, 0, 0) }
   $h = Open tools; Press $h 'Options'; Press $h '*selected*'; Start-Sleep 1; [void]$script:p.CloseMainWindow()
-  'sample words to select' | Set-Content "$env:TEMP\words.txt"; $form = Start-Process notepad "$env:TEMP\words.txt" -PassThru
-  Until 'Notepad' { $form.Refresh(); $form.MainWindowHandle -ne 0 }; [void][N]::MoveWindow($form.MainWindowHandle, 100, 100, 600, 400, $true); Start-Sleep 1; Set-Clipboard 'before'
+  'sample words to select' | Set-Content "$env:TEMP\words.txt"; Start-Process notepad "$env:TEMP\words.txt"
+  # The one of Windows 11 opens from another process, slowly the first time, and has its text further in.
+  Until 'Notepad' { $script:form = Get-Process notepad -ErrorAction SilentlyContinue | ? { $_.MainWindowHandle -ne 0 } | Select-Object -First 1; $script:form } 60; $left, $line = if ($form.Path -like '*WindowsApps*') { 118, 200 } else { 112, 160 }
+  [void][N]::MoveWindow($form.MainWindowHandle, 100, 100, 600, 400, $true); Start-Sleep 1; Set-Clipboard 'before'
   "      ours: " + ((Get-CimInstance Win32_Process | ? { $_.ExecutablePath -eq $exe } | % { $_.CommandLine -replace '^"[^"]*" ' }) -join ', ')
-  Drag 112 160 400 160; Screen 'selecting'
+  Drag $left $line 400 $line; Screen 'selecting'
   $f = Wait-Window 'RustyManager.Float'; Press $f 'Copy'; Until 'the text in the clipboard' { (Get-Clipboard) -like 'sample*' }; "      $(Get-Clipboard)"; $form.Kill()
 }
 # Everything here is an administrator's, and those windows are never touched. Closing one was tried by hand.
@@ -179,6 +184,21 @@ Try-It 'leaving alone the pop-up of an administrator' {
   $h = Open popups; Press $h 'Close pop-ups*'; Start-Sleep 1
   $ad = Start-Process $app 'ad' -PassThru; Start-Sleep 5; if ($ad.HasExited) { throw 'it was closed' }; $ad.Kill()
   $h = Open popups; if ((Names $h) -notlike '*Nothing has been seen yet*') { throw 'it was noted' }
+}
+if (Test-Path $older) {
+  Try-It 'telling of a new version, and installing it' {
+    Get-Process | ? { $_.Path -eq $exe } | % { $_.Kill() }; Start-Sleep 1
+    # These machines are in Do not disturb, which throws notifications away. Its button has the focus in the notification center.
+    Key 0x5B, 0x4E; Start-Sleep 3; Key 0x20; Start-Sleep 1; Screen 'do-not-disturb'; Key 0x1B; Start-Sleep 1
+    $script:exe = $older; [void](Start-Process $older -ArgumentList '--tray' -PassThru); Start-Sleep 4; Screen 'notified'
+    Key 0x5B, 0x4E; Start-Sleep 3; Screen 'notification-center'
+    Key 0x1B; Start-Sleep 1
+    $h = Open home; Until 'the card in Home' { (Names $h) -like '*There is a new version*' }; Screen 'card-in-Home'
+    Press $h 'RustyManager*'; Press $h 'RustyManager*Update' 30
+    Until 'the new one in its place' { (Get-Item $older).VersionInfo.ProductVersion -notlike '0.0.1*' } 60
+    Until 'the new one is open' { $script:p = Get-Process | ? { $_.Path -eq $older -and $_.MainWindowHandle -ne 0 } | Select-Object -First 1; $script:p } 20
+    Start-Sleep 2; "      now $((Get-Item $older).VersionInfo.ProductVersion), " + ((Names $script:p.MainWindowHandle) -split ' \| ' | ? { $_ -like 'RustyManager*' } | Select-Object -First 2)
+  }
 }
 $left = Get-ChildItem $env:LOCALAPPDATA\RustyManager -Recurse -File -ErrorAction SilentlyContinue
 "files: " + ($left.Name -join ', '); Get-Content "$env:LOCALAPPDATA\RustyManager\errors.log" -ErrorAction SilentlyContinue

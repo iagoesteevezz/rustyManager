@@ -179,6 +179,11 @@ impl Ui {
         }
     }
 
+    /// The color of an icon: blue, as much as `t` says, with the pointer on what it stands for.
+    pub fn lit(&self, t: f32) -> Argb {
+        if self.th.contrast { self.th.ink } else { self.th.ink.mix(self.th.accent, t) }
+    }
+
     /// What a surface shows under the pointer and when it is pressed.
     pub fn touch(&mut self, id: Id, r: Rect, radius: f32, st: State) {
         let (h, p) = (self.anim(id_of(id, "hover"), st.hover as u8 as f32, 140.), self.anim(id_of(id, "press"), st.press as u8 as f32, 90.));

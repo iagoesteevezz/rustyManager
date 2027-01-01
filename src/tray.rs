@@ -4,7 +4,7 @@ use crate::{
     app,
     background::{News, Watch},
     boost,
-    lang::{self, size, tr},
+    lang::{self, fill, size, tr},
     pages::World,
     settings::{Flag, Settings},
     sys, update,
@@ -27,9 +27,13 @@ pub const WM_RELOAD: u32 = WM_APP + 3;
 const T_BOOST: usize = 1;
 const T_UPDATE: usize = 2;
 const DAY: u32 = 86_400_000;
+/// Until it asks again if GitHub did not answer: when Windows starts there may be no connection yet.
+const HOUR: u32 = 3_600_000;
 /// Memory in use from which Smart boost works, and time between looks.
 const BUSY: u32 = 80;
 const LOOK_EVERY: u32 = 60_000;
+/// Looks between one time and the next while the memory stays full: it would not help more often, only bother.
+const REST: u32 = 60;
 /// The size of the temporary files is asked for every so many looks, as that reads the disk.
 const FILES_EVERY: u32 = 30;
 const MUCH: u64 = 1 << 30;
@@ -37,6 +41,8 @@ const MUCH: u64 = 1 << 30;
 enum Told {
     News(News),
     Boosted(boost::Done),
+    /// GitHub did not answer about new versions.
+    NoAnswer,
 }
 
 struct Tray {
@@ -46,6 +52,8 @@ struct Tray {
     watch: Option<Watch>,
     toolbar: Option<std::process::Child>,
     looks: u32,
+    /// The look from which full memory counts again.
+    rested: u32,
     boosting: bool,
     /// Whether it asks for new versions, and the last one told about.
     updates: bool,
@@ -75,7 +83,7 @@ impl Tray {
         copy_to(&mut data.szTip, "RustyManager");
         if let Some((title, text)) = message {
             data.uFlags |= NIF_INFO;
-            data.dwInfoFlags = NIIF_USER | NIIF_RESPECT_QUIET_TIME;
+            data.dwInfoFlags = NIIF_USER;
             copy_to(&mut data.szInfoTitle, title);
             copy_to(&mut data.szInfo, text);
         }
@@ -103,7 +111,6 @@ impl Tray {
         if updates != self.updates {
             self.updates = updates;
             if updates {
-                unsafe { SetTimer(Some(hwnd), T_UPDATE, DAY, None) };
                 self.ask_version(hwnd);
             } else {
                 let _ = unsafe { KillTimer(Some(hwnd), T_UPDATE) };
@@ -125,27 +132,33 @@ impl Tray {
     }
 
     fn ask_version(&self, hwnd: HWND) {
+        unsafe { SetTimer(Some(hwnd), T_UPDATE, DAY, None) };
         let (tell, window) = (self.tell.clone(), hwnd.0 as isize);
         std::thread::spawn(move || {
-            // Without a connection it asks again tomorrow.
-            if let Ok(Some(new)) = update::check() {
-                let _ = tell.send(Told::News(News::Update(new.version)));
-                let _ = unsafe { PostMessageW(Some(HWND(window as _)), WM_NEWS, WPARAM(0), LPARAM(0)) };
-            }
+            let told = match update::ask() {
+                Ok(None) => return,
+                Ok(Some(new)) => Told::News(News::Update(new)),
+                Err(_) => Told::NoAnswer,
+            };
+            let _ = tell.send(told);
+            let _ = unsafe { PostMessageW(Some(HWND(window as _)), WM_NEWS, WPARAM(0), LPARAM(0)) };
         });
     }
 
     fn look(&mut self, hwnd: HWND) {
         self.looks += 1;
-        if self.boosting {
+        // A game, a film or a presentation in full screen is not slowed down nor covered with a notification.
+        let full_screen = unsafe { SHQueryUserNotificationState() }.is_ok_and(|s| [QUNS_BUSY, QUNS_RUNNING_D3D_FULL_SCREEN, QUNS_PRESENTATION_MODE, QUNS_APP].contains(&s));
+        if self.boosting || full_screen {
             return;
         }
         let mut memory = MEMORYSTATUSEX { dwLength: size_of::<MEMORYSTATUSEX>() as u32, ..Default::default() };
-        let busy = unsafe { GlobalMemoryStatusEx(&mut memory) }.is_ok() && memory.dwMemoryLoad >= BUSY;
-        // Not again and again while the memory stays full.
-        let files = self.looks % FILES_EVERY == 1;
-        if !files && !(busy && self.looks.is_multiple_of(10)) {
+        let busy = self.looks >= self.rested && unsafe { GlobalMemoryStatusEx(&mut memory) }.is_ok() && memory.dwMemoryLoad >= BUSY;
+        if !busy && self.looks % FILES_EVERY != 1 {
             return;
+        }
+        if busy {
+            self.rested = self.looks + REST;
         }
         self.boosting = true;
         let (places, days, only, tell, window) = (self.world.places.clone(), self.settings.temp_days, self.world.sandbox.clone(), self.tell.clone(), hwnd.0 as isize);
@@ -162,15 +175,20 @@ impl Tray {
                 Told::Boosted(done) => {
                     self.boosting = false;
                     if done.files > 0 || done.memory > 0 {
-                        let text = if lang::spanish() { format!("Archivos temporales: {}. Memoria: {}.", size(done.files), size(done.memory)) } else { format!("Temporary files: {}. Memory: {}.", size(done.files), size(done.memory)) };
+                        let text = fill(tr("Temporary files: {0}. Memory: {1}.", "Archivos temporales: {0}. Memoria: {1}."), &[&size(done.files), &size(done.memory)]);
                         self.last = None;
                         self.icon(hwnd, NIM_MODIFY, Some((tr("Smart boost has finished", "El impulso automático ha terminado"), &text)));
                     }
                 }
+                // It may have been switched off meanwhile.
+                Told::NoAnswer if self.updates => drop(unsafe { SetTimer(Some(hwnd), T_UPDATE, HOUR, None) }),
+                Told::NoAnswer => {}
                 Told::News(News::Update(v)) if self.offered.as_ref() == Some(&v) => {}
                 Told::News(news) => {
                     if let News::Update(v) = &news {
                         self.offered = Some(v.clone());
+                        // For the windows: see `offered`.
+                        let _ = unsafe { SetWindowTextW(hwnd, PCWSTR(sys::wide(v).as_ptr())) };
                     }
                     let (title, text) = news.words();
                     self.icon(hwnd, NIM_MODIFY, Some((&title, &text)));
@@ -260,6 +278,13 @@ pub fn find(sandbox: bool) -> Option<HWND> {
     unsafe { FindWindowW(PCWSTR(class.as_ptr()), None) }.ok()
 }
 
+/// The newer version it has found, which is the title of its window. Do not disturb throws the notification away.
+pub fn offered(sandbox: bool) -> Option<String> {
+    let mut title = [0; 32];
+    let n = unsafe { GetWindowTextW(find(sandbox)?, &mut title) };
+    Some(String::from_utf16_lossy(&title[..n as usize])).filter(|v| update::numbers(v).is_some())
+}
+
 /// Closes the one that is running and waits for its process to end.
 pub fn stop(sandbox: bool) {
     let Some(window) = find(sandbox) else { return };
@@ -291,7 +316,7 @@ pub fn run(world: World) -> Result<()> {
     let icon = app::icon(unsafe { GetSystemMetrics(SM_CXSMICON) }.max(16)).unwrap_or_default();
     let (tell, told) = channel();
     let settings = Settings::load(&world.dir);
-    TRAY.set(Some(Tray { world, settings, icon, watch: None, toolbar: None, looks: 0, boosting: false, updates: false, offered: None, tell, told, last: None }));
+    TRAY.set(Some(Tray { world, settings, icon, watch: None, toolbar: None, looks: 0, rested: 0, boosting: false, updates: false, offered: None, tell, told, last: None }));
     unsafe {
         let wc = WNDCLASSW { lpfnWndProc: Some(proc), hInstance: sys::instance(), lpszClassName: PCWSTR(class.as_ptr()), ..Default::default() };
         if RegisterClassW(&wc) == 0 {

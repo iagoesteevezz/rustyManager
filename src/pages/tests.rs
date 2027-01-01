@@ -48,7 +48,7 @@ pub(super) fn sample(dir: &Path, lang: Lang) -> App {
         disks: vec![disk("C:", "Windows", 930, 412, true), disk("D:", "Games", 1862, 640, false)],
         uptime: 183_600,
     };
-    (app.home.temporary, app.home.starts) = (Some(1_350 << 20), Some(11));
+    (app.home.temporary, app.home.starts, app.home.newer) = (Some(1_350 << 20), Some(11), Some("10.20.30".into()));
 
     let mut busy = group(What::BrowserCache(Browser::Chrome), &[700 << 20]);
     busy.busy = true;
@@ -154,10 +154,10 @@ pub(super) fn overlap(ui: &Ui) -> Option<String> {
 
 /// Also with `RUSTYMANAGER_TEXT_SCALE` at 1.5 and 2.25.
 #[test]
-fn every_page_fits_in_both_languages() {
+fn every_page_fits_in_every_language() {
     let dir = sys::test_dir("layout");
     let mut bad = vec![];
-    for lang in [Lang::English, Lang::Spanish] {
+    for lang in crate::lang::LANGS.map(|l| l.0) {
         {
             for page in pages() {
                 let mut view = sample(&dir, lang);
@@ -177,7 +177,7 @@ fn every_page_fits_in_both_languages() {
                         // With it, the question is at its longest.
                         found.ticked[4] = true;
                         ui.pass(&mut view);
-                        ui.nodes.iter().find(|n| n.name.starts_with(tr("Delete ", "Borrar "))).unwrap().id
+                        ui.nodes.iter().find(|n| n.name.starts_with(tr("Delete", "Borrar")) && n.name.contains(char::is_numeric)).unwrap().id
                     }
                     Page::Processes => ui.nodes.iter().find(|n| n.name.ends_with(tr("Close", "Cerrar")) && n.focusable).unwrap().id,
                     _ => continue,
@@ -399,12 +399,12 @@ pub(super) mod capture {
     fn capture_for_the_site() {
         let dir = sys::test_dir("capture-site");
         let icon = crate::app::icon(25).and_then(sys::icon_pixels).unwrap();
-        for lang in [Lang::English, Lang::Spanish] {
+        for (lang, code, _) in crate::lang::LANGS {
             std::thread::scope(|scope| {
-                for page in [Page::Home, Page::Health, Page::Storage, Page::Cleanup, Page::Processes, Page::Protection, Page::Tools] {
+                for page in [Page::Home, Page::Health, Page::Storage, Page::Processes, Page::Protection, Page::Tools] {
                     let (dir, icon) = (dir.clone(), icon.clone());
                     scope.spawn(move || {
-                        shot(format!("site-{}-{}", page.word(), if lang == Lang::Spanish { "es" } else { "en" }), PANEL, false, move |mode| {
+                        shot(format!("site-{}-{code}", page.word()), PANEL, false, move |mode| {
                             let mut app = sample(&dir, lang);
                             app.settings.theme = mode;
                             app.page = page;
@@ -412,6 +412,7 @@ pub(super) mod capture {
                             // Only takes away the mark of the test folder: nothing is pressed here.
                             app.world.sandbox = None;
                             app.protection.scanned = None;
+                            app.home.newer = None;
                             app.processes.programs.retain(|p| p.name.len() < 20);
                             Box::new(app)
                         })

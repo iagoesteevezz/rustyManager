@@ -31,7 +31,7 @@
 <p align="center">
   <a href="https://github.com/iagoesteevezz/rustyManager/releases/latest"><img alt="Última versión" src="https://img.shields.io/github/v/release/iagoesteevezz/rustyManager?label=%C3%9Altima%20versi%C3%B3n&labelColor=101a3d&color=f0581f"></a>
   <a href="https://github.com/iagoesteevezz/rustyManager/releases"><img alt="Descargas" src="https://img.shields.io/github/downloads/iagoesteevezz/rustyManager/total?label=Descargas&labelColor=101a3d&color=2348e8"></a>
-  <img alt="Windows 11 x64" src="https://img.shields.io/badge/Windows%2011-x64-2348e8?labelColor=101a3d">
+  <img alt="Windows 11, x64 and ARM64" src="https://img.shields.io/badge/Windows%2011-x64%20%7C%20ARM64-2348e8?labelColor=101a3d">
   <img alt="Rust" src="https://img.shields.io/badge/Rust-2024-2348e8?labelColor=101a3d&logo=rust">
   <a href="../../LICENSE"><img alt="MIT" src="https://img.shields.io/badge/license-MIT-2348e8?labelColor=101a3d"></a>
 </p>
@@ -61,7 +61,7 @@
 - **Protección.** El estado de Windows y por qué no va Internet.<br><sub>Análisis antivirus · Windows Update · Revisar la conexión · Prueba de velocidad · Controladores · Ventanas emergentes · Barra de tareas</sub>
 - **Herramientas.** Cosas pequeñas, siempre a mano.<br><sub>Capturar la pantalla · Leer texto de la pantalla · Barra en el escritorio · Útiles para el texto elegido · Tus propios enlaces</sub>
 
-En español e inglés, claro y oscuro. Las versiones nuevas se buscan, se comprueban y se instalan desde Configuración.
+En ocho idiomas, claro y oscuro. Las versiones nuevas se buscan, se comprueban y se instalan desde Configuración.
 
 ## Mira primero. Decides tú.
 
@@ -73,7 +73,7 @@ En español e inglés, claro y oscuro. Las versiones nuevas se buscan, se compru
 
 ## Descargar
 
-1. Descarga `RustyManager-…-x64.exe` de la última versión.
+1. Descarga `RustyManager-…-x64.exe` de la última versión, o el `arm64` si tu PC tiene un procesador ARM.
 2. Ábrelo. No hay nada que instalar ni pide administrador.
 3. Para tenerlo ahí cada día, activa en Configuración que arranque con Windows. Las versiones nuevas también se instalan desde ahí.
 
@@ -86,7 +86,7 @@ En español e inglés, claro y oscuro. Las versiones nuevas se buscan, se compru
 GitHub compila cada versión a partir de este código. Para comprobar la tuya:
 
 ```sh
-gh attestation verify RustyManager-0.2.0-x64.exe -R iagoesteevezz/rustyManager
+gh attestation verify RustyManager-0.3.0-x64.exe -R iagoesteevezz/rustyManager
 ```
 
 **Para quitarlo:** desactiva el arranque con Windows en Configuración, haz clic derecho en su icono, elige Salir y borra el archivo. No queda nada en marcha. Lo que elegiste está en `%LOCALAPPDATA%\RustyManager`, y también puedes borrarlo.

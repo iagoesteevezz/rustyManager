@@ -102,8 +102,7 @@ fn date(written: u64) -> String {
     let (mut utc, mut local) = (SYSTEMTIME::default(), SYSTEMTIME::default());
     let ok = unsafe { FileTimeToSystemTime(&time, &mut utc).and_then(|_| SystemTimeToTzSpecificLocalTime(None, &utc, &mut local)) };
     match ok {
-        Ok(()) if lang::spanish() => format!("{:02}/{:02}/{}", local.wDay, local.wMonth, local.wYear),
-        Ok(()) => format!("{}-{:02}-{:02}", local.wYear, local.wMonth, local.wDay),
+        Ok(()) => lang::date(local.wYear.into(), local.wMonth.into(), local.wDay.into()),
         Err(_) => String::new(),
     }
 }
@@ -606,7 +605,7 @@ impl FilesWindow {
                 self.lists[0].lines = None;
             }
         } else {
-            let names: Vec<String> = SIZES.iter().map(|s| format!("{} {}", tr("Over", "Más de"), size(*s).replace(".0", "").replace(",0", ""))).collect();
+            let names: Vec<String> = SIZES.iter().map(|s| fill(tr("Over {0}", "Más de {0}"), &[&size(*s).replace(".0", "").replace(",0", "")])).collect();
             let names: Vec<&str> = names.iter().map(|s| s.as_str()).collect();
             let dw = ui.dropdown_width(&names);
             if let Some(i) = ui.dropdown(id_of(1, "at-least"), rect(x, y, dw, tall()), &names, Some(self.at_least), true) {
@@ -682,7 +681,7 @@ impl FilesWindow {
             ui.set_focus(id_of(ask, ("button", 1usize)), ui.focus_ring);
         }
         if ui.is_open(ask) {
-            let title = if lang::spanish() { format!("¿Mover {} a la Papelera?", files_count(chosen.len())) } else { format!("Move {} to the Recycle Bin?", files_count(chosen.len())) };
+            let title = fill(tr("Move {0} to the Recycle Bin?", "¿Mover {0} a la Papelera?"), &[&files_count(chosen.len())]);
             let text = format!(
                 "{} {}",
                 size(bytes),
@@ -1001,10 +1000,10 @@ mod tests {
 
     /// Also with `RUSTYMANAGER_TEXT_SCALE` at 1.5 and 2.25.
     #[test]
-    fn the_files_window_fits_in_both_languages() {
+    fn the_files_window_fits_in_every_language() {
         let dir = sys::test_dir("files-layout");
         let mut bad = vec![];
-        for lang in [Lang::English, Lang::Spanish] {
+        for lang in crate::lang::LANGS.map(|l| l.0) {
             for (tab, _) in TABS {
                 for (size, wide) in [((940., 600.), false), ((640., 420.), false), ((640., 420.), true), ((940., 600.), true)] {
                     let mut view = sample(&dir, lang, tab);

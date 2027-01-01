@@ -12,6 +12,8 @@ pub struct State {
     boosting: Option<Job<boost::Done>>,
     pub done: Option<boost::Done>,
     pub starts: Option<usize>,
+    /// A newer version of this program.
+    pub newer: Option<String>,
     next: f64,
     /// When the rocket set off, and when it began to leave.
     flight: Option<(f64, Option<f64>)>,
@@ -92,7 +94,7 @@ fn last_check(at: u64) -> String {
         (_, 0) => tr("Less than a day ago", "Hace menos de un día").into(),
         (_, days) => {
             let days = count(days as usize, ("day", "día"), ("days", "días"));
-            if lang::spanish() { format!("Hace {days}") } else { format!("{days} ago") }
+            fill(tr("{0} ago", "Hace {0}"), &[&days])
         }
     }
 }
@@ -107,7 +109,8 @@ fn tile(ui: &mut Ui, r: Rect, glyph: char, title: &str, line: &str, value: &str)
     ui.touch(id, r, 4., st);
     let (x, w) = (r.x + 16., r.w - 32.);
     ui.say(title, STRONG, x, r.y + 14. + STRONG.line() / 2., w - 26., ui.th.ink);
-    ui.icon(glyph, 20., r.right() - 26., r.y + 15. + STRONG.line() / 2., ui.th.ink);
+    let t = ui.anim(id_of(id, "lit"), st.hover as u8 as f32, 140.);
+    ui.icon(glyph, 20., r.right() - 26., r.y + 15. + STRONG.line() / 2., ui.lit(t));
     let y = r.bottom() - 12. - 2. * CAPTION.line();
     ui.say(line, CAPTION, x, y + CAPTION.line() / 2., w, ui.th.ink2);
     ui.say(value, CAPTION, x, y + CAPTION.line() * 1.5, w, if ui.th.contrast { ui.th.ink } else { ui.th.accent });
@@ -142,8 +145,8 @@ fn hero(ui: &mut Ui, c: &mut Col) -> bool {
     let y = r.cy() - (h1 + h2) / 2.;
     ui.paragraph(title, style, text_x, y, w, ui.th.ink);
     ui.paragraph(desc, CAPTION, text_x, y + h1, w, ui.th.ink2);
-    let lean = 3. * ui.anim(id_of(id, "lean"), st.hover as u8 as f32, 200.);
-    ui.icon('\u{E76C}', 12., r.right() - 24. + lean, r.cy(), ui.th.ink);
+    let t = ui.anim(id_of(id, "lean"), st.hover as u8 as f32, 200.);
+    ui.icon('\u{E76C}', 12., r.right() - 24. + 3. * t, r.cy(), ui.lit(t));
     ui.ring(st, r, 4.);
     ui.clicked(id)
 }
@@ -160,6 +163,10 @@ impl App {
             } else {
                 if ui.now >= s.next {
                     s.now = s.sampler.read();
+                    #[cfg(not(test))]
+                    {
+                        s.newer = crate::tray::offered(self.world.sandbox.is_some());
+                    }
                     s.next = ui.now + 2000.;
                 }
                 ui.wake_at(s.next);
@@ -175,6 +182,13 @@ impl App {
         }
         let mut go = None;
 
+        if let Some(version) = &self.home.newer {
+            let what = Card { glyph: Some('\u{E895}'), title: &format!("RustyManager {version}"), desc: tr("There is a new version. Click to see it.", "Hay una versión nueva. Haz clic para verla."), control: 0. };
+            if cards::link_card(ui, c, what, '\u{E76C}') {
+                go = Some(Page::Settings);
+            }
+            c.y += 5.;
+        }
         if hero(ui, c) {
             go = Some(Page::Health);
         }
@@ -290,11 +304,7 @@ impl App {
         c.y += 5.;
         if ui.is_open(ask) {
             let days = count(self.settings.temp_days as usize, ("day", "día"), ("days", "días"));
-            let text = if lang::spanish() {
-                format!("Borra para siempre los archivos temporales sin tocar en {days}, salvo los que estén en uso. También pide a Windows la memoria que tus programas no usan ahora: la volverán a tomar cuando la necesiten, así que el efecto dura poco. No cierra nada. Solo se pregunta esta vez.")
-            } else {
-                format!("It deletes for good the temporary files untouched for {days}, except those in use. It also asks Windows for the memory your programs are not using now: they will take it again when they need it, so it does not last long. Nothing is closed. This is only asked once.")
-            };
+            let text = fill(tr("It deletes for good the temporary files untouched for {0}, except those in use. It also asks Windows for the memory your programs are not using now: they will take it again when they need it, so it does not last long. Nothing is closed. This is only asked once.", "Borra para siempre los archivos temporales sin tocar en {0}, salvo los que estén en uso. También pide a Windows la memoria que tus programas no usan ahora: la volverán a tomar cuando la necesiten, así que el efecto dura poco. No cierra nada. Solo se pregunta esta vez."), &[&days]);
             let w = ui.size.0 - 32.;
             let th = ui.paragraph_height(&text, BODY, w - 48.);
             let hit = ui.dialog(ask, tr("What Boost does", "Qué hace el impulso"), w, th, &[(title, Kind::Accent, true), (tr("Cancel", "Cancelar"), Kind::Standard, true)], |ui, r| {

@@ -31,7 +31,7 @@
 <p align="center">
   <a href="https://github.com/iagoesteevezz/rustyManager/releases/latest"><img alt="最新版本" src="https://img.shields.io/github/v/release/iagoesteevezz/rustyManager?label=%E6%9C%80%E6%96%B0%E7%89%88%E6%9C%AC&labelColor=101a3d&color=f0581f"></a>
   <a href="https://github.com/iagoesteevezz/rustyManager/releases"><img alt="下载次数" src="https://img.shields.io/github/downloads/iagoesteevezz/rustyManager/total?label=%E4%B8%8B%E8%BD%BD%E6%AC%A1%E6%95%B0&labelColor=101a3d&color=2348e8"></a>
-  <img alt="Windows 11 x64" src="https://img.shields.io/badge/Windows%2011-x64-2348e8?labelColor=101a3d">
+  <img alt="Windows 11, x64 and ARM64" src="https://img.shields.io/badge/Windows%2011-x64%20%7C%20ARM64-2348e8?labelColor=101a3d">
   <img alt="Rust" src="https://img.shields.io/badge/Rust-2024-2348e8?labelColor=101a3d&logo=rust">
   <a href="../../LICENSE"><img alt="MIT" src="https://img.shields.io/badge/license-MIT-2348e8?labelColor=101a3d"></a>
 </p>
@@ -47,9 +47,9 @@
 </p>
 
 <p align="center">
-  <img alt="主页、存储和电脑体检（示例数据）" src="../../docs/site/home-en.webp" width="32%">
-  <img alt="" src="../../docs/site/storage-en.webp" width="32%">
-  <img alt="" src="../../docs/site/health-en.webp" width="32%">
+  <img alt="主页、存储和电脑体检（示例数据）" src="../../docs/site/home-zh-CN.webp" width="32%">
+  <img alt="" src="../../docs/site/storage-zh-CN.webp" width="32%">
+  <img alt="" src="../../docs/site/health-zh-CN.webp" width="32%">
 </p>
 <p align="center"><sub>主页、存储和电脑体检（示例数据）</sub></p>
 
@@ -61,7 +61,7 @@
 - **防护.** Windows 的状态，以及为什么上不了网。<br><sub>病毒扫描 · Windows 更新 · 连接检查 · 网速测试 · 驱动程序 · 弹窗 · 任务栏</sub>
 - **工具.** 触手可及的小工具。<br><sub>截取屏幕 · 识别屏幕文字 · 桌面工具栏 · 选中文字的工具 · 你自己的链接</sub>
 
-支持英语和西班牙语，浅色和深色。可以在设置中查找、校验并安装新版本。
+支持八种语言，浅色和深色。可以在设置中查找、校验并安装新版本。
 
 ## 它来检查，你来决定。
 
@@ -73,7 +73,7 @@
 
 ## 下载
 
-1. 从最新版本下载 `RustyManager-…-x64.exe`。
+1. 从最新版本下载 `RustyManager-…-x64.exe`；如果电脑使用 ARM 处理器，请下载 `arm64` 文件。
 2. 打开它。无需安装，也不需要管理员权限。
 3. 如果想每天都用，请在设置中开启随 Windows 启动。新版本也可以在那里安装。
 
@@ -86,7 +86,7 @@
 每个版本都由 GitHub 从这份代码构建。要验证你的文件：
 
 ```sh
-gh attestation verify RustyManager-0.2.0-x64.exe -R iagoesteevezz/rustyManager
+gh attestation verify RustyManager-0.3.0-x64.exe -R iagoesteevezz/rustyManager
 ```
 
 **如何移除：** 在设置中关闭随 Windows 启动，右键单击图标并退出，然后删除该文件。不会有任何东西继续运行。你的设置保存在 `%LOCALAPPDATA%\RustyManager`，也可以一并删除。

@@ -292,7 +292,7 @@ pub fn search_address(text: &str) -> String {
 }
 
 pub fn translate_address(text: &str) -> String {
-    let to = if lang::spanish() { "es" } else { "en" };
+    let to = lang::LANGS.iter().find(|l| l.0 == lang::current()).map_or("en", |l| if l.1 == "zh" { "zh-CN" } else { l.1 });
     address(&format!("https://translate.google.com/?sl=auto&tl={to}&op=translate&text="), text)
 }
 

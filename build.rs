@@ -1,9 +1,15 @@
-//! Puts the icon, the version and the manifest in the program, with the resource compiler of LLVM-MinGW.
-use std::{env, process::Command};
+//! Puts the icon, the version and the manifest in the program, and packs the languages, with the resource compiler of LLVM-MinGW.
+use std::{env, fs, process::Command};
 
 fn main() {
     println!("cargo::rerun-if-changed=assets");
-    let out = format!("{}/app.o", env::var("OUT_DIR").unwrap());
+    let dir = env::var("OUT_DIR").unwrap();
+    // A sixth of their size: only the language chosen is ever opened.
+    for code in ["fr", "de", "it", "pt", "ja", "zh"] {
+        let text = fs::read(format!("assets/lang/{code}.json")).unwrap();
+        fs::write(format!("{dir}/{code}.z"), miniz_oxide::deflate::compress_to_vec(&text, 10)).unwrap();
+    }
+    let out = format!("{dir}/app.o");
     // The version Windows shows is the one in Cargo.toml.
     let version = env::var("CARGO_PKG_VERSION").unwrap();
     let numbers = format!("VER_NUM={},0", version.split('-').next().unwrap().replace('.', ","));

@@ -31,7 +31,7 @@
 <p align="center">
   <a href="https://github.com/iagoesteevezz/rustyManager/releases/latest"><img alt="最新バージョン" src="https://img.shields.io/github/v/release/iagoesteevezz/rustyManager?label=%E6%9C%80%E6%96%B0%E3%83%90%E3%83%BC%E3%82%B8%E3%83%A7%E3%83%B3&labelColor=101a3d&color=f0581f"></a>
   <a href="https://github.com/iagoesteevezz/rustyManager/releases"><img alt="ダウンロード数" src="https://img.shields.io/github/downloads/iagoesteevezz/rustyManager/total?label=%E3%83%80%E3%82%A6%E3%83%B3%E3%83%AD%E3%83%BC%E3%83%89%E6%95%B0&labelColor=101a3d&color=2348e8"></a>
-  <img alt="Windows 11 x64" src="https://img.shields.io/badge/Windows%2011-x64-2348e8?labelColor=101a3d">
+  <img alt="Windows 11, x64 and ARM64" src="https://img.shields.io/badge/Windows%2011-x64%20%7C%20ARM64-2348e8?labelColor=101a3d">
   <img alt="Rust" src="https://img.shields.io/badge/Rust-2024-2348e8?labelColor=101a3d&logo=rust">
   <a href="../../LICENSE"><img alt="MIT" src="https://img.shields.io/badge/license-MIT-2348e8?labelColor=101a3d"></a>
 </p>
@@ -47,9 +47,9 @@
 </p>
 
 <p align="center">
-  <img alt="ホーム、ストレージ、PC チェック（サンプル データ）" src="../../docs/site/home-en.webp" width="32%">
-  <img alt="" src="../../docs/site/storage-en.webp" width="32%">
-  <img alt="" src="../../docs/site/health-en.webp" width="32%">
+  <img alt="ホーム、ストレージ、PC チェック（サンプル データ）" src="../../docs/site/home-ja.webp" width="32%">
+  <img alt="" src="../../docs/site/storage-ja.webp" width="32%">
+  <img alt="" src="../../docs/site/health-ja.webp" width="32%">
 </p>
 <p align="center"><sub>ホーム、ストレージ、PC チェック（サンプル データ）</sub></p>
 
@@ -61,7 +61,7 @@
 - **保護.** Windows の状態と、インターネットにつながらない理由。<br><sub>ウイルス スキャン · Windows Update · 接続の確認 · 速度テスト · ドライバー · ポップアップ · タスク バー</sub>
 - **ツール.** 手の届くところに、小さな道具を。<br><sub>画面の取り込み · 画面の文字を読み取る · デスクトップ バー · 選択した文字のツール · 自分のリンク</sub>
 
-英語とスペイン語、ライトとダークに対応。新しいバージョンの確認、検証、インストールは設定から行えます。
+8 言語、ライトとダークに対応。新しいバージョンの確認、検証、インストールは設定から行えます。
 
 ## 見るのはアプリ。決めるのはあなた。
 
@@ -73,7 +73,7 @@
 
 ## ダウンロード
 
-1. 最新リリースから `RustyManager-…-x64.exe` をダウンロードします。
+1. 最新リリースから `RustyManager-…-x64.exe` をダウンロードします。ARM プロセッサの PC では `arm64` のファイルを選びます。
 2. 開きます。インストールは不要で、管理者権限も要りません。
 3. 毎日使うなら、設定で Windows と同時に起動するようにします。新しいバージョンもそこからインストールできます。
 
@@ -86,7 +86,7 @@
 すべてのリリースは、このコードから GitHub がビルドします。お手元のファイルを確かめるには：
 
 ```sh
-gh attestation verify RustyManager-0.2.0-x64.exe -R iagoesteevezz/rustyManager
+gh attestation verify RustyManager-0.3.0-x64.exe -R iagoesteevezz/rustyManager
 ```
 
 **削除するには:** 設定で Windows と同時に起動するのをオフにし、アイコンを右クリックして終了してから、ファイルを削除します。動き続けるものはありません。設定は `%LOCALAPPDATA%\RustyManager` にあり、これも削除できます。

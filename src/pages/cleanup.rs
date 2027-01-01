@@ -111,11 +111,7 @@ fn section(kind: What) -> usize {
 fn describe(kind: What, days: u32) -> (String, String) {
     let (name, desc) = match kind {
         What::Temp => {
-            let desc = if lang::spanish() {
-                format!("De apps, sin tocar desde hace {}.", count(days as usize, ("", "día"), ("", "días")))
-            } else {
-                format!("Left by apps, untouched for {}.", count(days as usize, ("day", ""), ("days", "")))
-            };
+            let desc = fill(tr("Left by apps, untouched for {0}.", "De apps, sin tocar desde hace {0}."), &[&count(days as usize, ("day", "día"), ("days", "días"))]);
             return (tr("Temporary files", "Archivos temporales").into(), desc);
         }
         What::CrashReports => (tr("Crash reports", "Informes de errores"), tr("Only useful to investigate an app failure.", "Solo sirven para investigar un fallo.")),
@@ -135,7 +131,7 @@ fn describe(kind: What, days: u32) -> (String, String) {
 fn full_name(kind: What) -> String {
     let name = describe(kind, 1).0;
     match kind {
-        What::AppCache(_) | What::BrowserCache(_) => format!("{} {name}", tr("Cache of", "Caché de")),
+        What::AppCache(_) | What::BrowserCache(_) => fill(tr("Cache of {0}", "Caché de {0}"), &[&name]),
         _ => name,
     }
 }
@@ -430,8 +426,7 @@ impl Found {
         let bytes: u64 = self.chosen().map(|g| g.bytes).sum();
         let title = match bytes {
             0 => tr("Delete?", "¿Borrar?").to_string(),
-            _ if lang::spanish() => format!("¿Borrar {}?", size(bytes)),
-            _ => format!("Delete {}?", size(bytes)),
+            _ => fill(tr("Delete {0}?", "¿Borrar {0}?"), &[&size(bytes)]),
         };
         let mut text = tr("This cannot be undone: the files do not go to the Recycle Bin. Any that is in use or has changed is left alone.", "No se puede deshacer: los archivos no van a la Papelera. Los que estén en uso o hayan cambiado se quedan.").to_string();
         if self.chosen().any(|g| g.kind == What::RecycleBin) {
