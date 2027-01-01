@@ -1,6 +1,6 @@
 # Changes of RustyManager
 
-## 0.3.0 - 2026-12-31
+## 0.3.0 - 2027-01-01
 
 - **Eight languages:** French, German, Italian, Portuguese (Brazil), Japanese and Simplified Chinese join English and Spanish. Choose it in Settings, or follow the one of Windows.
 - **ARM64:** a version for PCs with an ARM processor, such as those with Snapdragon.

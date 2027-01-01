@@ -27,9 +27,9 @@ jobs:
       - if: ${{ !cancelled() }}
         run: cargo build --release --locked
         shell: bash
-      # It has to tell of the published version and install it. shortcut: only x64, until a release has a file for ARM.
+      # It has to tell of the published version and install it.
       - name: Build one that thinks it is older
-        if: ${{ !cancelled() && matrix.os == 'windows-latest' }}
+        if: ${{ !cancelled() }}
         run: |
           mkdir older && cp target/release/rustymanager.exe older/now.exe
           sed -i '0,/^version = .*/s//version = "0.0.1"/' Cargo.toml
@@ -37,11 +37,20 @@ jobs:
           mv target/release/rustymanager.exe older/rustymanager.exe && mv older/now.exe target/release/rustymanager.exe
           git checkout Cargo.toml Cargo.lock
         shell: bash
+      # The release before the last one, as people have it. 0.2.0 has no file for ARM.
+      - name: Download the version before
+        if: ${{ !cancelled() }}
+        run: |
+          before=$(gh release list --exclude-drafts --limit 2 --json tagName --jq '.[1].tagName')
+          gh release download "$before" --pattern "*-${{ matrix.os == 'windows-latest' && 'x64' || 'arm64' }}.exe" --output older/before.exe || echo "$before has none for this processor"
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
       - name: Use it for real
         if: ${{ !cancelled() }}
         shell: powershell
         timeout-minutes: 15
-        run: .github/try.ps1 "$PWD\target\release\rustymanager.exe" "$PWD\older\rustymanager.exe"
+        run: .github/try.ps1 "$PWD\target\release\rustymanager.exe" "$PWD\older\rustymanager.exe" "$PWD\older\before.exe"
       - uses: actions/upload-artifact@v4
         if: always()
         with:
