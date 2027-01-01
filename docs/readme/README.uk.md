@@ -32,7 +32,7 @@
 <p align="center">
   <a href="https://github.com/iagoesteevezz/rustyManager/releases/latest"><img alt="Остання версія" src="https://img.shields.io/github/v/release/iagoesteevezz/rustyManager?label=%D0%9E%D1%81%D1%82%D0%B0%D0%BD%D0%BD%D1%8F%20%D0%B2%D0%B5%D1%80%D1%81%D1%96%D1%8F&labelColor=101a3d&color=f0581f"></a>
   <a href="https://github.com/iagoesteevezz/rustyManager/releases"><img alt="Завантаження" src="https://img.shields.io/github/downloads/iagoesteevezz/rustyManager/total?label=%D0%97%D0%B0%D0%B2%D0%B0%D0%BD%D1%82%D0%B0%D0%B6%D0%B5%D0%BD%D0%BD%D1%8F&labelColor=101a3d&color=2348e8"></a>
-  <img alt="Windows 11 x64" src="https://img.shields.io/badge/Windows%2011-x64-2348e8?labelColor=101a3d">
+  <img alt="Windows 11, x64 and ARM64" src="https://img.shields.io/badge/Windows%2011-x64%20%7C%20ARM64-2348e8?labelColor=101a3d">
   <img alt="Rust" src="https://img.shields.io/badge/Rust-2024-2348e8?labelColor=101a3d&logo=rust">
   <a href="../../LICENSE"><img alt="MIT" src="https://img.shields.io/badge/license-MIT-2348e8?labelColor=101a3d"></a>
 </p>
@@ -48,11 +48,11 @@
 </p>
 
 <p align="center">
-  <img alt="Головна сторінка, сховище та перевірка ПК; прикладові дані, знімки екрана англійською." src="../../docs/site/home-en.webp" width="32%">
-  <img alt="" src="../../docs/site/storage-en.webp" width="32%">
-  <img alt="" src="../../docs/site/health-en.webp" width="32%">
+  <img alt="Головна сторінка, сховище та перевірка ПК, прикладові дані" src="../../docs/site/home-uk.webp" width="32%">
+  <img alt="" src="../../docs/site/storage-uk.webp" width="32%">
+  <img alt="" src="../../docs/site/health-uk.webp" width="32%">
 </p>
-<p align="center"><sub>Головна сторінка, сховище та перевірка ПК; прикладові дані, знімки екрана англійською.</sub></p>
+<p align="center"><sub>Головна сторінка, сховище та перевірка ПК, прикладові дані</sub></p>
 
 ## Можливості
 
@@ -62,7 +62,7 @@
 - **Захист.** Стан Windows і причини проблем із підключенням до інтернету.<br><sub>Перевірка на віруси · Windows Update · Перевірка мережі · Тест швидкості · Драйвери · Спливні вікна · Панель завдань</sub>
 - **Інструменти.** Невеликі корисні інструменти завжди під рукою.<br><sub>Знімок екрана · Розпізнавання тексту на екрані · Панель на робочому столі · Інструменти для виділеного тексту · Власні посилання</sub>
 
-Інтерфейс українською, англійською та іспанською мовами; світла й темна теми. Нові версії можна знаходити, перевіряти та встановлювати в розділі «Налаштування».
+Дев’ять мов, світла й темна теми. Нові версії можна знаходити, перевіряти та встановлювати в розділі «Опції».
 
 ## Спочатку перевірка. Рішення — за тобою.
 
@@ -74,9 +74,9 @@
 
 ## Завантажити
 
-1. Завантаж файл `RustyManager-…-x64.exe` з останнього випуску.
+1. Завантаж файл `RustyManager-…-x64.exe` з останнього випуску або файл `arm64`, якщо твій ПК має процесор ARM.
 2. Відкрий його. Встановлення не потрібне, права адміністратора не запитуються.
-3. Щоб програма запускалася щодня, увімкни відповідний параметр у розділі «Налаштування». Там само можна встановлювати нові версії.
+3. Щоб програма запускалася щодня, увімкни відповідний параметр у розділі «Опції». Там само можна встановлювати нові версії.
 
 > [!NOTE]
 > Windows може попередити про нове завантаження: **Докладніше › Усе одно запустити**. Без облікового запису, реклами та телеметрії.
@@ -87,10 +87,10 @@
 GitHub збирає кожен випуск із цього вихідного коду. Щоб перевірити завантажений файл:
 
 ```sh
-gh attestation verify RustyManager-0.2.0-x64.exe -R iagoesteevezz/rustyManager
+gh attestation verify RustyManager-0.3.0-x64.exe -R iagoesteevezz/rustyManager
 ```
 
-**Щоб видалити програму:** вимкни запуск разом із Windows у розділі «Налаштування», клацни правою кнопкою миші її піктограму та вибери «Вийти», а потім видали файл. Після цього нічого не працюватиме у фоновому режимі. Твої налаштування зберігаються в `%LOCALAPPDATA%\RustyManager`; за потреби цю папку також можна видалити.
+**Щоб видалити програму:** вимкни запуск разом із Windows у розділі «Опції», клацни правою кнопкою миші її піктограму та вибери «Вийти», а потім видали файл. Після цього нічого не працюватиме у фоновому режимі. Твої налаштування зберігаються в `%LOCALAPPDATA%\RustyManager`; за потреби цю папку також можна видалити.
 
 Щось не працює або маєш ідею? [Повідом про це](https://github.com/iagoesteevezz/rustyManager/issues/new/choose) зручною для тебе мовою.
 

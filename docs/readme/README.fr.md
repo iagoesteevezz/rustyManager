@@ -7,7 +7,8 @@
   <a href="README.it.md">Italiano</a> ·
   <a href="README.pt-BR.md">Português (Brasil)</a> ·
   <a href="README.ja.md">日本語</a> ·
-  <a href="README.zh-CN.md">简体中文</a>
+  <a href="README.zh-CN.md">简体中文</a> ·
+  <a href="README.uk.md">Українська</a>
 </p>
 
 <a href="https://rustymanager.iagoestevez.com/?lang=fr"><img alt="RustyManager" src="../../docs/site/share.jpg" width="100%"></a>
@@ -61,7 +62,7 @@
 - **Protection.** L’état de Windows, et pourquoi Internet ne marche pas.<br><sub>Analyse antivirus · Windows Update · Test de connexion · Test de débit · Pilotes · Fenêtres publicitaires · Barre des tâches</sub>
 - **Outils.** De petites choses à portée de main.<br><sub>Capturer l’écran · Lire le texte à l’écran · Barre sur le bureau · Outils pour le texte choisi · Vos propres liens</sub>
 
-En huit langues, clair et sombre. Les nouvelles versions se cherchent, se vérifient et s’installent depuis les paramètres.
+En neuf langues, clair et sombre. Les nouvelles versions se cherchent, se vérifient et s’installent depuis les paramètres.
 
 ## Il regarde. Vous décidez.
 
