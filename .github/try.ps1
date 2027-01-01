@@ -1,6 +1,6 @@
 # Uses the program as a person would, for real: it deletes, closes, uninstalls and changes Windows.
 # Only for the throwaway machines of GitHub.
-param($exe, $older)
+param($exe, $older, $before)
 if ($env:GITHUB_ACTIONS -ne 'true') { throw 'This changes the computer. It only runs on GitHub.' }
 Add-Type -AssemblyName UIAutomationClient, UIAutomationTypes, System.Drawing, System.Windows.Forms
 Add-Type @'
@@ -198,6 +198,16 @@ if (Test-Path $older) {
     Until 'the new one in its place' { (Get-Item $older).VersionInfo.ProductVersion -notlike '0.0.1*' } 60
     Until 'the new one is open' { $script:p = Get-Process | ? { $_.Path -eq $older -and $_.MainWindowHandle -ne 0 } | Select-Object -First 1; $script:p } 20
     Start-Sleep 2; "      now $((Get-Item $older).VersionInfo.ProductVersion), " + ((Names $script:p.MainWindowHandle) -split ' \| ' | ? { $_ -like 'RustyManager*' } | Select-Object -First 2)
+  }
+}
+if (Test-Path $before) {
+  Try-It 'the version before, updating itself' {
+    Get-Process | ? { $_.Path -eq $exe } | % { $_.Kill() }; Start-Sleep 1
+    $script:exe = $before; $was = (Get-Item $before).VersionInfo.ProductVersion
+    $h = Open settings; Press $h 'RustyManager*Check'; Press $h 'RustyManager*Update' 30
+    Until 'the new one in its place' { (Get-Item $before).VersionInfo.ProductVersion -ne $was } 60
+    Until 'the new one is open' { $script:p = Get-Process | ? { $_.Path -eq $before -and $_.MainWindowHandle -ne 0 } | Select-Object -First 1; $script:p } 20
+    "      from $was to $((Get-Item $before).VersionInfo.ProductVersion), $((Get-FileHash $before).Hash)"
   }
 }
 $left = Get-ChildItem $env:LOCALAPPDATA\RustyManager -Recurse -File -ErrorAction SilentlyContinue
