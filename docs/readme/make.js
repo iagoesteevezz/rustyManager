@@ -16,7 +16,7 @@ const MORE = {
   ja: { remove: "**削除するには:** 設定で Windows と同時に起動するのをオフにし、アイコンを右クリックして終了してから、ファイルを削除します。動き続けるものはありません。設定は `%LOCALAPPDATA%\\RustyManager` にあり、これも削除できます。", name: "日本語", line: "Microsoft PC Manager の代わりに。Rust で書かれ、メモリ使用量はごくわずか。", only: "**RustyManager は、必ずこのリポジトリの[リリース](https://github.com/iagoesteevezz/rustyManager/releases)からダウンロードしてください。** GitHub では各ファイルの横に SHA-256 が表示されます。", downloads: "ダウンロード数", memory: "待機中のメモリ", process: "プロセス", processes: "プロセス", disk: "ディスク上のサイズ", get: "ダウンロード", does: "できること", look: "9 言語、ライトとダークに対応。新しいバージョンの確認、検証、インストールは設定から行えます。", check: "すべてのリリースは、このコードから GitHub がビルドします。お手元のファイルを確かめるには：", help: "うまく動かない、アイデアがある、というときは、お好きな言語で[お知らせください](https://github.com/iagoesteevezz/rustyManager/issues/new/choose)。", build: "ビルドする", with: "`stable-x86_64-pc-windows-gnullvm` の Rust と [LLVM-MinGW](https://github.com/mstorsjo/llvm-mingw) が必要です。Git Bash で：", changes: "変更点", version: "最新バージョン", shots: "ホーム、ストレージ、PC チェック（サンプル データ）" },
   "zh-CN": { remove: "**如何移除：** 在设置中关闭随 Windows 启动，右键单击图标并退出，然后删除该文件。不会有任何东西继续运行。你的设置保存在 `%LOCALAPPDATA%\\RustyManager`，也可以一并删除。", name: "简体中文", line: "用 Rust 编写的 Microsoft PC Manager 替代品，只占用极少的内存。", only: "**请只从本仓库的[发布页](https://github.com/iagoesteevezz/rustyManager/releases)下载 RustyManager。** GitHub 会在每个文件旁显示其 SHA-256。", downloads: "下载次数", memory: "待命时的内存", process: "个进程", processes: "个进程", disk: "磁盘占用", get: "下载", does: "功能", look: "支持九种语言，浅色和深色。可以在设置中查找、校验并安装新版本。", check: "每个版本都由 GitHub 从这份代码构建。要验证你的文件：", help: "有问题或有想法？请用你喜欢的语言[告诉我们](https://github.com/iagoesteevezz/rustyManager/issues/new/choose)。", build: "自行构建", with: "需要 `stable-x86_64-pc-windows-gnullvm` 工具链的 Rust 和 [LLVM-MinGW](https://github.com/mstorsjo/llvm-mingw)。在 Git Bash 中：", changes: "更新日志", version: "最新版本", shots: "主页、存储和电脑体检（示例数据）" },
   uk: {
-    "remove": "**Щоб видалити програму:** вимкни запуск разом із Windows у розділі «Опції», клацни правою кнопкою миші її піктограму та вибери «Вийти», а потім видали файл. Після цього нічого не працюватиме у фоновому режимі. Твої налаштування зберігаються в `%LOCALAPPDATA%\\RustyManager`; за потреби цю папку також можна видалити.",
+    "remove": "**Щоб видалити програму:** вимкни запуск разом із Windows у розділі «Параметри», клацни правою кнопкою миші її піктограму та вибери «Вийти», а потім видали файл. Після цього нічого не працюватиме у фоновому режимі. Твої налаштування зберігаються в `%LOCALAPPDATA%\\RustyManager`; за потреби цю папку також можна видалити.",
     "name": "Українська",
     "line": "Альтернатива Microsoft PC Manager, написана мовою Rust і розроблена так, щоб використовувати лише частину оперативної пам’яті.",
     "only": "**Завантажуй RustyManager лише зі сторінки [Releases](https://github.com/iagoesteevezz/rustyManager/releases) цього репозиторію.** Поруч із кожним файлом GitHub показує його контрольну суму SHA-256.",
@@ -27,7 +27,7 @@ const MORE = {
     "disk": "на диску",
     "get": "Завантажити",
     "does": "Можливості",
-    "look": "Дев’ять мов, світла й темна теми. Нові версії можна знаходити, перевіряти та встановлювати в розділі «Опції».",
+    "look": "Дев’ять мов, світла й темна теми. Нові версії можна знаходити, перевіряти та встановлювати в розділі «Параметри».",
     "check": "GitHub збирає кожен випуск із цього вихідного коду. Щоб перевірити завантажений файл:",
     "help": "Щось не працює або маєш ідею? [Повідом про це](https://github.com/iagoesteevezz/rustyManager/issues/new/choose) зручною для тебе мовою.",
     "build": "Зібрати програму",
