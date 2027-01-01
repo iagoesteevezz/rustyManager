@@ -18,7 +18,7 @@ p { max-width: 58ch; text-wrap: pretty }
 :is(html:lang(ja), html:lang(zh)) :is(h1, h2, h3) { letter-spacing: 0; line-height: 1.25; word-break: auto-phrase }
 :lang(ja) { font-family: Figtree, "Yu Gothic UI", "Hiragino Sans", sans-serif }
 :lang(zh) { font-family: Figtree, "Microsoft YaHei UI", "PingFang SC", sans-serif }
-:lang(uk) { font-family: "Segoe UI", system-ui, sans-serif }
+body:lang(uk) { font-family: "Segoe UI", system-ui, sans-serif }
 img { max-width: 100%; height: auto; display: block }
 .note { font-size: 1rem }
 .skip { position: absolute; left: 12px; top: -80px; z-index: 9; background: var(--ink); color: #fff; padding: 10px 16px }
