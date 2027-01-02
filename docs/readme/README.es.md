@@ -7,7 +7,8 @@
   <a href="README.it.md">Italiano</a> ·
   <a href="README.pt-BR.md">Português (Brasil)</a> ·
   <a href="README.ja.md">日本語</a> ·
-  <a href="README.zh-CN.md">简体中文</a>
+  <a href="README.zh-CN.md">简体中文</a> ·
+  <a href="README.uk.md">Українська</a>
 </p>
 
 <a href="https://rustymanager.iagoestevez.com/?lang=es"><img alt="RustyManager" src="../../docs/site/share.jpg" width="100%"></a>
@@ -61,7 +62,7 @@
 - **Protección.** El estado de Windows y por qué no va Internet.<br><sub>Análisis antivirus · Windows Update · Revisar la conexión · Prueba de velocidad · Controladores · Ventanas emergentes · Barra de tareas</sub>
 - **Herramientas.** Cosas pequeñas, siempre a mano.<br><sub>Capturar la pantalla · Leer texto de la pantalla · Barra en el escritorio · Útiles para el texto elegido · Tus propios enlaces</sub>
 
-En ocho idiomas, claro y oscuro. Las versiones nuevas se buscan, se comprueban y se instalan desde Configuración.
+En nueve idiomas, claro y oscuro. Las versiones nuevas se buscan, se comprueban y se instalan desde Configuración.
 
 ## Mira primero. Decides tú.
 
@@ -86,7 +87,7 @@ En ocho idiomas, claro y oscuro. Las versiones nuevas se buscan, se comprueban y
 GitHub compila cada versión a partir de este código. Para comprobar la tuya:
 
 ```sh
-gh attestation verify RustyManager-0.3.0-x64.exe -R iagoesteevezz/rustyManager
+gh attestation verify RustyManager-0.4.0-x64.exe -R iagoesteevezz/rustyManager
 ```
 
 **Para quitarlo:** desactiva el arranque con Windows en Configuración, haz clic derecho en su icono, elige Salir y borra el archivo. No queda nada en marcha. Lo que elegiste está en `%LOCALAPPDATA%\RustyManager`, y también puedes borrarlo.

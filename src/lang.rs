@@ -13,11 +13,12 @@ pub enum Lang {
     Portuguese,
     Japanese,
     Chinese,
+    Ukrainian,
 }
 use Lang::*;
 
 /// Its code, and its name as it calls itself.
-pub const LANGS: [(Lang, &str, &str); 8] = [
+pub const LANGS: [(Lang, &str, &str); 9] = [
     (English, "en", "English"),
     (Spanish, "es", "Español"),
     (French, "fr", "Français"),
@@ -26,15 +27,17 @@ pub const LANGS: [(Lang, &str, &str); 8] = [
     (Portuguese, "pt", "Português (Brasil)"),
     (Japanese, "ja", "日本語"),
     (Chinese, "zh", "简体中文"),
+    (Ukrainian, "uk", "Українська"),
 ];
 
-const PACKED: [&[u8]; 6] = [
+const PACKED: [&[u8]; 7] = [
     include_bytes!(concat!(env!("OUT_DIR"), "/fr.z")),
     include_bytes!(concat!(env!("OUT_DIR"), "/de.z")),
     include_bytes!(concat!(env!("OUT_DIR"), "/it.z")),
     include_bytes!(concat!(env!("OUT_DIR"), "/pt.z")),
     include_bytes!(concat!(env!("OUT_DIR"), "/ja.z")),
     include_bytes!(concat!(env!("OUT_DIR"), "/zh.z")),
+    include_bytes!(concat!(env!("OUT_DIR"), "/uk.z")),
 ];
 
 // Only the thread of the window shows texts. One per thread lets tests use several languages at once.
@@ -50,6 +53,7 @@ fn of_windows(id: u16) -> Lang {
         0x10 => Italian,
         0x16 => Portuguese,
         0x11 => Japanese,
+        0x22 => Ukrainian,
         0x04 if matches!(id, 0x0804 | 0x1004) => Chinese,
         _ => English,
     }
@@ -64,7 +68,7 @@ pub fn current() -> Lang {
 }
 
 fn table(lang: Lang) -> Option<&'static HashMap<String, String>> {
-    static TABLES: [OnceLock<HashMap<String, String>>; 6] = [const { OnceLock::new() }; 6];
+    static TABLES: [OnceLock<HashMap<String, String>>; 7] = [const { OnceLock::new() }; 7];
     let i = LANGS.iter().position(|l| l.0 == lang)?.checked_sub(2)?;
     Some(TABLES[i].get_or_init(|| miniz_oxide::inflate::decompress_to_vec(PACKED[i]).ok().and_then(|t| serde_json::from_slice(&t).ok()).unwrap_or_default()))
 }
@@ -99,10 +103,20 @@ pub fn fill(text: &str, with: &[&dyn Display]) -> String {
     out + rest
 }
 
-/// "1 file", "2 files".
+/// Which of the three forms of a word goes with a number in Ukrainian: 1, 21 and 31; 2 to 4 and 22 to 24; the rest.
+fn form(n: usize) -> usize {
+    match (n % 10, n % 100) {
+        (1, x) if x != 11 => 0,
+        (2..=4, x) if !(12..=14).contains(&x) => 1,
+        _ => 2,
+    }
+}
+
+/// "1 file", "2 files". In Ukrainian the text for many has its three forms: "one|few|many".
 pub fn count(n: usize, one: (&'static str, &'static str), many: (&'static str, &'static str)) -> String {
-    let (en, es) = if n == 1 || n == 0 && current() == French { one } else { many };
-    format!("{} {}", grouped(n), tr(en, es))
+    let (en, es) = if current() != Ukrainian && (n == 1 || n == 0 && current() == French) { one } else { many };
+    let word = tr(en, es);
+    format!("{} {}", grouped(n), if current() == Ukrainian { word.split('|').nth(form(n)).unwrap_or(word) } else { word })
 }
 
 /// Whether decimals go after a comma.
@@ -114,6 +128,7 @@ fn comma() -> bool {
 pub fn grouped(n: usize) -> String {
     let sign = match current() {
         French => '\u{202F}',
+        Ukrainian => '\u{A0}',
         _ if comma() => '.',
         _ => ',',
     };
@@ -136,7 +151,7 @@ pub fn decimal(text: String) -> String {
 pub fn date(y: u32, m: u32, d: u32) -> String {
     match current() {
         English => format!("{y}-{m:02}-{d:02}"),
-        German => format!("{d:02}.{m:02}.{y}"),
+        German | Ukrainian => format!("{d:02}.{m:02}.{y}"),
         Japanese | Chinese => format!("{y}/{m:02}/{d:02}"),
         _ => format!("{d:02}/{m:02}/{y}"),
     }
@@ -152,7 +167,12 @@ pub fn size(bytes: u64) -> String {
         unit += 1;
     }
     let text = if unit == 0 || v >= 99.95 { format!("{v:.0}") } else { format!("{v:.1}") };
-    let name = if current() == French { ["octets", "Ko", "Mo", "Go", "To"][unit] } else { UNITS[unit] };
+    let name = match current() {
+        French => ["octets", "Ko", "Mo", "Go", "To"][unit],
+        Ukrainian if unit == 0 => ["байт", "байти", "байтів"][form(bytes as usize)],
+        Ukrainian => ["", "КБ", "МБ", "ГБ", "ТБ"][unit],
+        _ => UNITS[unit],
+    };
     format!("{} {name}", decimal(text))
 }
 
@@ -293,19 +313,23 @@ mod tests {
         out
     }
 
-    fn all_pairs() -> BTreeMap<String, String> {
-        fn walk(dir: &Path, out: &mut BTreeMap<String, String>) {
+    fn sources() -> Vec<String> {
+        fn walk(dir: &Path, out: &mut Vec<String>) {
             for p in fs::read_dir(dir).unwrap().flatten().map(|e| e.path()) {
                 if p.is_dir() {
                     walk(&p, out);
                 } else if p.extension().is_some_and(|x| x == "rs") && !p.ends_with("tests.rs") && !p.ends_with("lang.rs") {
-                    out.extend(pairs_in(&fs::read_to_string(&p).unwrap()).into_iter().filter(|(en, _)| is_text(en)));
+                    out.push(fs::read_to_string(&p).unwrap());
                 }
             }
         }
-        let mut out = BTreeMap::new();
+        let mut out = vec![];
         walk(Path::new(concat!(env!("CARGO_MANIFEST_DIR"), "/src")), &mut out);
         out
+    }
+
+    fn all_pairs() -> BTreeMap<String, String> {
+        sources().iter().flat_map(|s| pairs_in(s)).filter(|(en, _)| is_text(en)).collect()
     }
 
     /// Not the names of files, keys and classes that also go in pairs.
@@ -325,9 +349,31 @@ mod tests {
     }
 
     #[test]
+    fn ukrainian_has_three_forms() {
+        set(Ukrainian);
+        let files = |n| count(n, ("file", "archivo"), ("files", "archivos"));
+        assert_eq!([0, 1, 2, 5, 11, 12, 21, 24, 111].map(files), ["0 файлів", "1 файл", "2 файли", "5 файлів", "11 файлів", "12 файлів", "21 файл", "24 файли", "111 файлів"]);
+        assert_eq!((size(0), size(1536), grouped(1234567), date(2027, 1, 2)), ("0 байтів".into(), "1,5 КБ".into(), "1\u{A0}234\u{A0}567".into(), "02.01.2027".into()));
+        // The text for many of each `count`, and no other: "|" would be seen in the window.
+        let mut many = std::collections::BTreeSet::new();
+        for source in sources() {
+            for call in strip_tests(&source).split("count(").skip(1) {
+                let pairs: Vec<&str> = call.lines().next().unwrap().split("(\"").collect();
+                if pairs.len() > 2 && pairs[0].trim_end().ends_with(',') {
+                    many.insert(pairs[2].split('"').next().unwrap().to_string());
+                }
+            }
+        }
+        let table = table(Ukrainian).unwrap();
+        let three: std::collections::BTreeSet<_> = table.iter().filter(|(_, text)| text.contains('|')).map(|(en, text)| (en.clone(), text.split('|').count())).collect();
+        assert_eq!(three, many.into_iter().map(|en| (en, 3)).collect());
+        set(English);
+    }
+
+    #[test]
     fn what_is_put_in_a_text_is_not_read_again() {
         assert_eq!(fill("{1} of {0} {x}", &[&"{1}", &2]), "2 of {1} {x}");
-        assert_eq!([0x0C0A, 0x0416, 0x0804, 0x0404, 0x0401].map(of_windows), [Spanish, Portuguese, Chinese, English, English]);
+        assert_eq!([0x0C0A, 0x0416, 0x0804, 0x0404, 0x0422, 0x0401].map(of_windows), [Spanish, Portuguese, Chinese, English, Ukrainian, English]);
     }
 
     /// Writes `target/lang/<code>.json` with the texts each table lacks, for translating.

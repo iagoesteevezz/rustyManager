@@ -1,4 +1,5 @@
 @font-face { font-family: Unbounded; src: url(unbounded.woff2) format("woff2"); font-weight: 200 900; font-display: swap }
+@font-face { font-family: Unbounded; src: url(unbounded-cyrillic.woff2) format("woff2"); font-weight: 200 900; font-display: swap; unicode-range: U+0301, U+0400-045F, U+0490-0491, U+2116 }
 @font-face { font-family: Figtree; src: url(figtree.woff2) format("woff2"); font-weight: 300 900; font-display: swap }
 :root {
   --blue: #2348e8; --sky: #bcd8ff; --paper: #fff; --night: #0f1838; --orange: #f0581f; --peach: #ffb057; --ink: #101a3d;
@@ -17,6 +18,7 @@ p { max-width: 58ch; text-wrap: pretty }
 :is(html:lang(ja), html:lang(zh)) :is(h1, h2, h3) { letter-spacing: 0; line-height: 1.25; word-break: auto-phrase }
 :lang(ja) { font-family: Figtree, "Yu Gothic UI", "Hiragino Sans", sans-serif }
 :lang(zh) { font-family: Figtree, "Microsoft YaHei UI", "PingFang SC", sans-serif }
+body:lang(uk) { font-family: "Segoe UI", system-ui, sans-serif }
 img { max-width: 100%; height: auto; display: block }
 .note { font-size: 1rem }
 .skip { position: absolute; left: 12px; top: -80px; z-index: 9; background: var(--ink); color: #fff; padding: 10px 16px }

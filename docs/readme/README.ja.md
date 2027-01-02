@@ -7,7 +7,8 @@
   <a href="README.it.md">Italiano</a> ·
   <a href="README.pt-BR.md">Português (Brasil)</a> ·
   <b>日本語</b> ·
-  <a href="README.zh-CN.md">简体中文</a>
+  <a href="README.zh-CN.md">简体中文</a> ·
+  <a href="README.uk.md">Українська</a>
 </p>
 
 <a href="https://rustymanager.iagoestevez.com/?lang=ja"><img alt="RustyManager" src="../../docs/site/share.jpg" width="100%"></a>
@@ -61,7 +62,7 @@
 - **保護.** Windows の状態と、インターネットにつながらない理由。<br><sub>ウイルス スキャン · Windows Update · 接続の確認 · 速度テスト · ドライバー · ポップアップ · タスク バー</sub>
 - **ツール.** 手の届くところに、小さな道具を。<br><sub>画面の取り込み · 画面の文字を読み取る · デスクトップ バー · 選択した文字のツール · 自分のリンク</sub>
 
-8 言語、ライトとダークに対応。新しいバージョンの確認、検証、インストールは設定から行えます。
+9 言語、ライトとダークに対応。新しいバージョンの確認、検証、インストールは設定から行えます。
 
 ## 見るのはアプリ。決めるのはあなた。
 
@@ -86,7 +87,7 @@
 すべてのリリースは、このコードから GitHub がビルドします。お手元のファイルを確かめるには：
 
 ```sh
-gh attestation verify RustyManager-0.3.0-x64.exe -R iagoesteevezz/rustyManager
+gh attestation verify RustyManager-0.4.0-x64.exe -R iagoesteevezz/rustyManager
 ```
 
 **削除するには:** 設定で Windows と同時に起動するのをオフにし、アイコンを右クリックして終了してから、ファイルを削除します。動き続けるものはありません。設定は `%LOCALAPPDATA%\RustyManager` にあり、これも削除できます。

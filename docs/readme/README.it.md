@@ -7,7 +7,8 @@
   <b>Italiano</b> ·
   <a href="README.pt-BR.md">Português (Brasil)</a> ·
   <a href="README.ja.md">日本語</a> ·
-  <a href="README.zh-CN.md">简体中文</a>
+  <a href="README.zh-CN.md">简体中文</a> ·
+  <a href="README.uk.md">Українська</a>
 </p>
 
 <a href="https://rustymanager.iagoestevez.com/?lang=it"><img alt="RustyManager" src="../../docs/site/share.jpg" width="100%"></a>
@@ -61,7 +62,7 @@
 - **Protezione.** Lo stato di Windows, e perché Internet non va.<br><sub>Scansione antivirus · Windows Update · Controllo connessione · Test di velocità · Driver · Popup · Barra delle applicazioni</sub>
 - **Strumenti.** Piccole cose a portata di mano.<br><sub>Catturare lo schermo · Leggere testo sullo schermo · Barra sul desktop · Strumenti per il testo scelto · I tuoi link</sub>
 
-In otto lingue, chiaro e scuro. Le nuove versioni si cercano, si verificano e si installano dalle impostazioni.
+In nove lingue, chiaro e scuro. Le nuove versioni si cercano, si verificano e si installano dalle impostazioni.
 
 ## Lui guarda. Decidi tu.
 
@@ -86,7 +87,7 @@ In otto lingue, chiaro e scuro. Le nuove versioni si cercano, si verificano e si
 GitHub compila ogni versione da questo codice. Per verificare la tua:
 
 ```sh
-gh attestation verify RustyManager-0.3.0-x64.exe -R iagoesteevezz/rustyManager
+gh attestation verify RustyManager-0.4.0-x64.exe -R iagoesteevezz/rustyManager
 ```
 
 **Per rimuoverlo:** disattiva l’avvio con Windows nelle impostazioni, fai clic destro sulla sua icona, esci ed elimina il file. Non resta nulla in esecuzione. Le tue scelte sono in `%LOCALAPPDATA%\RustyManager`, e puoi eliminare anche quella cartella.

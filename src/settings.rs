@@ -5,7 +5,7 @@ use std::{fs, io, path::{Path, PathBuf}};
 
 const THEMES: [(&str, Mode); 3] = [("system", Mode::System), ("light", Mode::Light), ("dark", Mode::Dark)];
 const MATERIALS: [(&str, Material); 4] = [("mica", Material::Mica), ("mica_alt", Material::MicaAlt), ("acrylic", Material::Acrylic), ("solid", Material::Solid)];
-const LANGS: [(&str, Lang); 9] = [("system", Lang::System), ("en", Lang::English), ("es", Lang::Spanish), ("fr", Lang::French), ("de", Lang::German), ("it", Lang::Italian), ("pt", Lang::Portuguese), ("ja", Lang::Japanese), ("zh", Lang::Chinese)];
+const LANGS: [(&str, Lang); 10] = [("system", Lang::System), ("en", Lang::English), ("es", Lang::Spanish), ("fr", Lang::French), ("de", Lang::German), ("it", Lang::Italian), ("pt", Lang::Portuguese), ("ja", Lang::Japanese), ("zh", Lang::Chinese), ("uk", Lang::Ukrainian)];
 /// Days a temporary file must have been left alone.
 pub const AGES: [u32; 3] = [1, 7, 30];
 

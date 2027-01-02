@@ -13,13 +13,13 @@ use windows::{
     Wdk::System::SystemInformation::{NtQuerySystemInformation, SystemProcessInformation},
     Win32::{
         Foundation::*,
-        Graphics::Dwm::{DWMWA_CLOAKED, DwmGetWindowAttribute},
+        Graphics::Dwm::{DWM_CLOAKED_SHELL, DWMWA_CLOAKED, DwmGetWindowAttribute},
         Security::*,
         Storage::FileSystem::{GetFileVersionInfoSizeW, GetFileVersionInfoW, VerQueryValueW},
-        System::{ProcessStatus::{EmptyWorkingSet, GetProcessMemoryInfo, PROCESS_MEMORY_COUNTERS}, RemoteDesktop::ProcessIdToSessionId, SystemInformation::GetSystemWindowsDirectoryW, Threading::*},
-        UI::{Shell::SHDefExtractIconW, WindowsAndMessaging::*},
+        System::{Com::{CLSCTX_INPROC_SERVER, COINIT_MULTITHREADED, CoCreateInstance, CoInitializeEx, CoUninitialize}, ProcessStatus::{EmptyWorkingSet, GetProcessMemoryInfo, PROCESS_MEMORY_COUNTERS}, RemoteDesktop::ProcessIdToSessionId, SystemInformation::GetSystemWindowsDirectoryW, Threading::*},
+        UI::{Shell::{IVirtualDesktopManager, SHDefExtractIconW, VirtualDesktopManager}, WindowsAndMessaging::*},
     },
-    core::{BOOL, Owned, PCWSTR, PWSTR},
+    core::{BOOL, GUID, Owned, PCWSTR, PWSTR},
 };
 
 #[derive(Clone, Copy, PartialEq, Eq, Debug)]
@@ -82,7 +82,7 @@ struct Seen {
 impl Lister {
     pub fn list(&mut self) -> Vec<Program> {
         let us = us();
-        let apps: Vec<u32> = windows().into_iter().filter(|w| w.main).map(|w| w.pid).collect();
+        let apps = apps(windows());
         let now = Instant::now();
         let cores = unsafe { GetActiveProcessorCount(ALL_PROCESSOR_GROUPS) }.max(1);
         let available = self.at.map_or(0.0, |at| now.duration_since(at).as_nanos() as f64 / 100.0 * cores as f64);
@@ -335,8 +335,31 @@ fn started(process: HANDLE) -> Option<u64> {
 struct Window {
     pid: u32,
     handle: HWND,
-    /// Makes its process an app.
+    /// Makes its process an app, if it can be seen.
     main: bool,
+    /// Why Windows hides it, or 0.
+    cloaked: u32,
+}
+
+/// The processes with a window to see, on this virtual desktop or another.
+fn apps(windows: Vec<Window>) -> Vec<u32> {
+    let (shown, hidden): (Vec<_>, Vec<_>) = windows.into_iter().filter(|w| w.main).partition(|w| w.cloaked == 0);
+    let mut apps: Vec<u32> = shown.iter().map(|w| w.pid).collect();
+    // The shell also hides the frames of Store apps that are asleep, and those are on no desktop.
+    let hidden: Vec<_> = hidden.into_iter().filter(|w| w.cloaked == DWM_CLOAKED_SHELL && !apps.contains(&w.pid)).collect();
+    if !hidden.is_empty() {
+        unsafe {
+            let com = CoInitializeEx(None, COINIT_MULTITHREADED);
+            if let Ok(desktops) = CoCreateInstance::<_, IVirtualDesktopManager>(&VirtualDesktopManager, None, CLSCTX_INPROC_SERVER) {
+                let elsewhere = |w: &&Window| desktops.IsWindowOnCurrentVirtualDesktop(w.handle).is_ok_and(|on| !on.as_bool()) && desktops.GetWindowDesktopId(w.handle).is_ok_and(|id| id != GUID::zeroed());
+                apps.extend(hidden.iter().filter(elsewhere).map(|w| w.pid));
+            }
+            if com.is_ok() {
+                CoUninitialize();
+            }
+        }
+    }
+    apps
 }
 
 /// The visible top-level windows with no owner. A Store app's frame also counts for the app inside.
@@ -349,18 +372,17 @@ fn windows() -> Vec<Window> {
             let out = &mut *(out.0 as *mut Vec<Window>);
             let mut cloaked = 0u32;
             let _ = DwmGetWindowAttribute(window, DWMWA_CLOAKED, (&raw mut cloaked).cast(), 4);
-            // shortcut: windows on other virtual desktops are cloaked too, so their programs show as background.
-            let main = cloaked == 0 && GetWindowTextLengthW(window) > 0 && GetWindowLongW(window, GWL_EXSTYLE) as u32 & WS_EX_TOOLWINDOW.0 == 0;
+            let main = GetWindowTextLengthW(window) > 0 && GetWindowLongW(window, GWL_EXSTYLE) as u32 & WS_EX_TOOLWINDOW.0 == 0;
             let mut pid = 0;
             GetWindowThreadProcessId(window, Some(&mut pid));
-            out.push(Window { pid, handle: window, main });
+            out.push(Window { pid, handle: window, main, cloaked });
             let mut class = [0u16; 32];
             GetClassNameW(window, &mut class);
             if from_wide(&class) == "ApplicationFrameWindow" {
                 let mut found = (pid, pid);
                 let _ = EnumChildWindows(Some(window), Some(guest), LPARAM(&raw mut found as isize));
                 if found.1 != pid {
-                    out.push(Window { pid: found.1, handle: window, main });
+                    out.push(Window { pid: found.1, handle: window, main, cloaked });
                 }
             }
             true.into()

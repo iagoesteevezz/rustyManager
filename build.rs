@@ -5,7 +5,7 @@ fn main() {
     println!("cargo::rerun-if-changed=assets");
     let dir = env::var("OUT_DIR").unwrap();
     // A sixth of their size: only the language chosen is ever opened.
-    for code in ["fr", "de", "it", "pt", "ja", "zh"] {
+    for code in ["fr", "de", "it", "pt", "ja", "zh", "uk"] {
         let text = fs::read(format!("assets/lang/{code}.json")).unwrap();
         fs::write(format!("{dir}/{code}.z"), miniz_oxide::deflate::compress_to_vec(&text, 10)).unwrap();
     }
