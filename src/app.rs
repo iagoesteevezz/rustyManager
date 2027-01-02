@@ -163,8 +163,25 @@ mod real {
         pixels.map(|(size, pixels)| Image { size, pixels: std::rc::Rc::new(pixels) })
     }
 
+    /// To the terminal it was started from, which a program with windows does not get by itself.
+    fn print(text: &str) {
+        use std::io::Write;
+        use windows::Win32::System::Console::{ATTACH_PARENT_PROCESS, AttachConsole, GetStdHandle, STD_OUTPUT_HANDLE};
+        unsafe {
+            // Not if the output goes to a file or to another program.
+            if GetStdHandle(STD_OUTPUT_HANDLE).map_or(true, |h| h.is_invalid()) {
+                let _ = AttachConsole(ATTACH_PARENT_PROCESS);
+            }
+        }
+        let _ = writeln!(std::io::stdout(), "{text}");
+    }
+
     pub fn run() -> i32 {
         let args: Vec<String> = std::env::args_os().skip(1).map(|a| a.to_string_lossy().into_owned()).collect();
+        if let Some(text) = args.first().and_then(|a| about(a)) {
+            print(&text);
+            return 0;
+        }
         if args.first().is_some_and(|a| a == SET) {
             let (Some((source, on, id)), Some(roots)) = (request(&args), Roots::real()) else { return 1 };
             return code(startup::set(&roots, source, id, on));
@@ -239,9 +256,34 @@ mod real {
 #[cfg(not(test))]
 pub use real::run;
 
+/// What `--version` and `--help` say. Opens nothing.
+fn about(arg: &str) -> Option<String> {
+    use crate::pages::Page::{self, *};
+    let version = concat!("RustyManager ", env!("CARGO_PKG_VERSION"));
+    match arg {
+        "--version" | "-V" => Some(version.into()),
+        "--help" | "-h" | "/?" => {
+            let pages = |files: bool| Page::ALL.iter().filter(|p| files == matches!(p.1, Disk | Downloads | Large | Duplicates)).map(|p| p.0).collect::<Vec<_>>().join(", ");
+            Some(format!(
+                "{version}\n{}\n\nWith no options it opens its window.\n\n  --panel PAGE      Opens a page: {}\n  --files PAGE      Opens the window of files: {}\n  --capture [text]  Captures a part of the screen, or its text\n  --tray            Only its icon, next to the clock\n  --version         Shows the version\n  --help            Shows this",
+                env!("CARGO_PKG_DESCRIPTION"), pages(false), pages(true)
+            ))
+        }
+        _ => None,
+    }
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn version_and_help_are_told() {
+        assert_eq!(about("--version").unwrap(), concat!("RustyManager ", env!("CARGO_PKG_VERSION")));
+        let help = about("--help").unwrap();
+        assert!(help.contains("--files PAGE      Opens the window of files: disk, downloads, large, duplicates\n") && help.contains("home, protection"), "{help}");
+        assert_eq!(about("--tray"), None);
+    }
 
     #[test]
     fn the_helper_only_does_what_needs_it() {

@@ -92,7 +92,7 @@ pub enum Page {
 
 impl Page {
     /// With the word for the command line.
-    const ALL: [(&str, Self); 19] = [
+    pub const ALL: [(&str, Self); 19] = [
         ("home", Self::Home), ("protection", Self::Protection), ("storage", Self::Storage), ("apps", Self::Apps), ("tools", Self::Tools), ("restore", Self::Restore), ("settings", Self::Settings),
         ("health", Self::Health), ("cleanup", Self::Cleanup), ("processes", Self::Processes), ("startup", Self::Startup), ("uninstall", Self::Uninstall), ("popups", Self::Popups), ("network", Self::Network), ("drivers", Self::Drivers),
         ("disk", Self::Disk), ("downloads", Self::Downloads), ("large", Self::Large), ("duplicates", Self::Duplicates),
