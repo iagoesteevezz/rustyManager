@@ -11,6 +11,7 @@ public class N {
  [DllImport("user32.dll")] public static extern bool MoveWindow(IntPtr h,int x,int y,int w,int c,bool r);
  [DllImport("user32.dll")] public static extern bool SetCursorPos(int x,int y);
  [DllImport("user32.dll")] public static extern void mouse_event(uint f,int x,int y,int d,IntPtr e);
+ [DllImport("dwmapi.dll")] public static extern int DwmGetWindowAttribute(IntPtr h,int a,out int v,int s);
  [DllImport("user32.dll")] public static extern void keybd_event(byte k,byte s,uint f,IntPtr e);
 }
 '@
@@ -127,6 +128,14 @@ Try-It 'emptying the bin' {
 Try-It 'closing an app' {
   $n = Start-Process $app -PassThru; Until 'its window' { $n.Refresh(); $n.MainWindowHandle -ne 0 }
   $h = Open processes; Press $h 'RM App: Close' 20; Press $h 'Close'; if (-not $n.WaitForExit(8000)) { throw 'still open' }
+}
+Try-It 'an app on another virtual desktop' {
+  $n = Start-Process $app -PassThru; Until 'its window' { $n.Refresh(); $n.MainWindowHandle -ne 0 }; $there = $n.MainWindowHandle
+  Key 0x11, 0x5B, 0x44
+  try {
+    Until 'it is left behind' { $v = 0; [void][N]::DwmGetWindowAttribute($there, 14, [ref]$v, 4); $v -eq 2 }
+    $h = Open processes; Press $h 'RM App: Close' 20; Press $h 'Close'; if (-not $n.WaitForExit(8000)) { throw 'still open' }
+  } finally { if (-not $n.HasExited) { $n.Kill() }; Key 0x11, 0x5B, 0x73; Start-Sleep 1 }
 }
 Try-It 'startup apps, mine and of everyone' {
   Set-ItemProperty "HKCU:\$run" 'RM Mine' $mine; Set-ItemProperty "HKLM:\$run" 'RM Everyone' $everyone
