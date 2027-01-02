@@ -251,36 +251,43 @@ impl App {
         self.world.settings_changed();
     }
 
-    fn navigation(&mut self, ui: &mut Ui, area: Rect) {
-        // Seven tabs and the way to write to us have to fit.
-        let step = 56f32.min((area.h - 8.) / 8.);
-        let mut go = None;
-        // The mark of the current tab slides from one to another.
-        let rows = [Page::Home, Page::Protection, Page::Storage, Page::Apps, Page::Tools, Page::Restore];
-        let at = match rows.iter().position(|p| *p == self.page.tab()) {
-            Some(i) => area.y + i as f32 * step,
-            None => area.bottom() - 2. * step - 4.,
-        };
-        let at = ui.anim(id_of(1, "mark"), at, 260.);
-        ui.fill(rect(area.x, at + step / 2. - 19., 3., 38.), 1.5, ui.th.accent);
-        let tabs = [
+    /// The sections, Settings the last.
+    fn tabs() -> [(char, &'static str, Page); 7] {
+        [
             ('\u{E80F}', tr("Home", "Inicio"), Page::Home),
             ('\u{EA18}', tr("Protect", "Proteger"), Page::Protection),
             ('\u{EB05}', tr("Storage", "Disco"), Page::Storage),
             ('\u{E74C}', tr("Apps", "Apps"), Page::Apps),
             ('\u{EC7A}', tr("Tools", "Útiles"), Page::Tools),
             ('\u{E777}', tr("Restore", "Restaurar"), Page::Restore),
-        ];
+            ('\u{E713}', tr("Settings", "Ajustes"), Page::Settings),
+        ]
+    }
+
+    /// Width of the tabs: more than usual only if a name needs it. With larger text, the names give way to tips.
+    fn rail(ui: &mut Ui) -> f32 {
+        let widest = Self::tabs().iter().map(|t| ui.measure(t.1, Style { size: 11., ..STRONG })).fold(0., f32::max);
+        if widest <= RAIL - 7. || text_scale() > 1. { RAIL } else { widest + 11. }
+    }
+
+    fn navigation(&mut self, ui: &mut Ui, area: Rect) {
+        // Seven tabs and the way to write to us have to fit.
+        let step = 56f32.min((area.h - 8.) / 8.);
+        let mut go = None;
+        // Settings is apart, at the bottom.
+        let settings = area.bottom() - 2. * step - 4.;
+        let tabs = Self::tabs();
+        let place = |i: usize| if i + 1 < tabs.len() { area.y + i as f32 * step } else { settings };
+        // The mark of the current tab slides from one to another.
+        let at = place(tabs.iter().position(|t| t.2 == self.page.tab()).unwrap_or(tabs.len() - 1));
+        let at = ui.anim(id_of(1, "mark"), at, 260.);
+        ui.fill(rect(area.x, at + step / 2. - 19., 3., 38.), 1.5, ui.th.accent);
         for (i, (glyph, label, page)) in tabs.into_iter().enumerate() {
-            if ui.tab(id_of(1, ("tab", page as usize)), rect(area.x, area.y + i as f32 * step, area.w, step), glyph, label, self.page.tab() == page, id_of(1, "tabs")) {
+            if ui.tab(id_of(1, ("tab", page as usize)), rect(area.x, place(i), area.w, step), glyph, label, self.page.tab() == page, id_of(1, "tabs")) {
                 go = Some(page);
             }
         }
-        let y = area.bottom() - 2. * step - 4.;
-        if ui.tab(id_of(1, ("tab", Page::Settings as usize)), rect(area.x, y, area.w, step), '\u{E713}', tr("Settings", "Ajustes"), self.page == Page::Settings, id_of(1, "tabs")) {
-            go = Some(Page::Settings);
-        }
-        if ui.tab(id_of(1, "write"), rect(area.x, y + step, area.w, step), '\u{ED15}', tr("Feedback", "Opinar"), false, id_of(1, "tabs")) {
+        if ui.tab(id_of(1, "write"), rect(area.x, settings + step, area.w, step), '\u{ED15}', tr("Feedback", "Opinar"), false, id_of(1, "tabs")) {
             open(&format!("{REPOSITORY}/issues"));
         }
         if let Some(page) = go {
@@ -323,10 +330,11 @@ impl View for App {
         let (w, h) = ui.size;
         ui.label = Default::default();
         backdrop(ui);
+        let rail = Self::rail(ui);
         // The contents are on a sheet of their own, over the tabs.
-        ui.fill(rect(RAIL, window::CAPTION, w - RAIL + 10., h - window::CAPTION + 10.), 8., ui.th.card.alpha(0.6));
-        self.navigation(ui, rect(0., window::CAPTION + 4., RAIL, h - window::CAPTION - 4.));
-        let (x, cw) = (RAIL + 16., w - RAIL - 32.);
+        ui.fill(rect(rail, window::CAPTION, w - rail + 10., h - window::CAPTION + 10.), 8., ui.th.card.alpha(0.6));
+        self.navigation(ui, rect(0., window::CAPTION + 4., rail, h - window::CAPTION - 4.));
+        let (x, cw) = (rail + 16., w - rail - 32.);
         // A page comes in from a little below.
         let t = ui.anim(id_of(1, "enter"), 1., 240.);
         ui.fade = t;
@@ -338,7 +346,7 @@ impl View for App {
             top += line + 20.;
         }
         let foot = if self.page == Page::Health { self.health_foot(ui, rect(x, top, cw, h - top)) } else { 0. };
-        ui.scroll_area(id_of(1, "page"), rect(RAIL, top, w - RAIL, h - top - foot), |ui, top| {
+        ui.scroll_area(id_of(1, "page"), rect(rail, top, w - rail, h - top - foot), |ui, top| {
             let mut c = Col { x, y: top + 14. * (1. - t) + if self.page == Page::Home { 16. } else { 2. }, w: cw, fade: t };
             let c = &mut c;
             if let Some(e) = &self.error {

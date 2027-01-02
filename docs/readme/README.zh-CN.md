@@ -7,7 +7,8 @@
   <a href="README.it.md">Italiano</a> ·
   <a href="README.pt-BR.md">Português (Brasil)</a> ·
   <a href="README.ja.md">日本語</a> ·
-  <b>简体中文</b>
+  <b>简体中文</b> ·
+  <a href="README.uk.md">Українська</a>
 </p>
 
 <a href="https://rustymanager.iagoestevez.com/?lang=zh-CN"><img alt="RustyManager" src="../../docs/site/share.jpg" width="100%"></a>
@@ -61,7 +62,7 @@
 - **防护.** Windows 的状态，以及为什么上不了网。<br><sub>病毒扫描 · Windows 更新 · 连接检查 · 网速测试 · 驱动程序 · 弹窗 · 任务栏</sub>
 - **工具.** 触手可及的小工具。<br><sub>截取屏幕 · 识别屏幕文字 · 桌面工具栏 · 选中文字的工具 · 你自己的链接</sub>
 
-支持八种语言，浅色和深色。可以在设置中查找、校验并安装新版本。
+支持九种语言，浅色和深色。可以在设置中查找、校验并安装新版本。
 
 ## 它来检查，你来决定。
 

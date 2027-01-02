@@ -7,7 +7,8 @@
   <a href="README.it.md">Italiano</a> ·
   <b>Português (Brasil)</b> ·
   <a href="README.ja.md">日本語</a> ·
-  <a href="README.zh-CN.md">简体中文</a>
+  <a href="README.zh-CN.md">简体中文</a> ·
+  <a href="README.uk.md">Українська</a>
 </p>
 
 <a href="https://rustymanager.iagoestevez.com/?lang=pt-BR"><img alt="RustyManager" src="../../docs/site/share.jpg" width="100%"></a>
@@ -61,7 +62,7 @@
 - **Proteção.** O estado do Windows, e por que a Internet não funciona.<br><sub>Verificação de vírus · Windows Update · Teste de conexão · Teste de velocidade · Drivers · Pop-ups · Barra de tarefas</sub>
 - **Ferramentas.** Coisas pequenas, sempre à mão.<br><sub>Capturar a tela · Ler texto da tela · Barra na área de trabalho · Recursos para o texto escolhido · Seus próprios links</sub>
 
-Em oito idiomas, claro e escuro. As novas versões são buscadas, verificadas e instaladas nas configurações.
+Em nove idiomas, claro e escuro. As novas versões são buscadas, verificadas e instaladas nas configurações.
 
 ## Ele olha. Você decide.
 
