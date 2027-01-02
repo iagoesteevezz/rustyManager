@@ -87,7 +87,7 @@
 GitHub збирає кожен випуск із цього вихідного коду. Щоб перевірити завантажений файл:
 
 ```sh
-gh attestation verify RustyManager-0.3.0-x64.exe -R iagoesteevezz/rustyManager
+gh attestation verify RustyManager-0.4.0-x64.exe -R iagoesteevezz/rustyManager
 ```
 
 **Щоб видалити програму:** вимкни запуск разом із Windows у розділі «Параметри», клацни правою кнопкою миші її піктограму та вибери «Вийти», а потім видали файл. Після цього нічого не працюватиме у фоновому режимі. Твої налаштування зберігаються в `%LOCALAPPDATA%\RustyManager`; за потреби цю папку також можна видалити.

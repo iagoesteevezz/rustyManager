@@ -87,7 +87,7 @@ In nine languages, light and dark. New versions are found, checked and installed
 GitHub builds every release from this code. To check yours:
 
 ```sh
-gh attestation verify RustyManager-0.3.0-x64.exe -R iagoesteevezz/rustyManager
+gh attestation verify RustyManager-0.4.0-x64.exe -R iagoesteevezz/rustyManager
 ```
 
 **To remove it:** switch off starting with Windows in Settings, right-click its icon and choose Exit, and delete the file. Nothing of it keeps running. What you chose is in `%LOCALAPPDATA%\RustyManager`, and you can delete that too.

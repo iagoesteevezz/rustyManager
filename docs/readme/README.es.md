@@ -87,7 +87,7 @@ En nueve idiomas, claro y oscuro. Las versiones nuevas se buscan, se comprueban 
 GitHub compila cada versión a partir de este código. Para comprobar la tuya:
 
 ```sh
-gh attestation verify RustyManager-0.3.0-x64.exe -R iagoesteevezz/rustyManager
+gh attestation verify RustyManager-0.4.0-x64.exe -R iagoesteevezz/rustyManager
 ```
 
 **Para quitarlo:** desactiva el arranque con Windows en Configuración, haz clic derecho en su icono, elige Salir y borra el archivo. No queda nada en marcha. Lo que elegiste está en `%LOCALAPPDATA%\RustyManager`, y también puedes borrarlo.

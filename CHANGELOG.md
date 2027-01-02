@@ -1,5 +1,11 @@
 # Changes of RustyManager
 
+## 0.4.0 - 2027-01-02
+
+- **Ukrainian** is the ninth language, translated by [VoronUA1](https://github.com/VoronUA1).
+- **Processes:** programs open on another virtual desktop of Windows are listed in Apps, not in Background.
+- **Terminal:** `--version` and `--help` tell the version and the options.
+
 ## 0.3.0 - 2027-01-01
 
 - **Eight languages:** French, German, Italian, Portuguese (Brazil), Japanese and Simplified Chinese join English and Spanish. Choose it in Settings, or follow the one of Windows.

@@ -117,7 +117,7 @@ ${[1, 2, 3].map(n => `${n}. ${plain(t["step_" + n])}`).join("\n")}
 ${m.check}
 
 \`\`\`sh
-gh attestation verify RustyManager-0.3.0-x64.exe -R iagoesteevezz/rustyManager
+gh attestation verify RustyManager-0.4.0-x64.exe -R iagoesteevezz/rustyManager
 \`\`\`
 
 ${m.remove}
