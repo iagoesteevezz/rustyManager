@@ -213,7 +213,7 @@ if (Test-Path $before) {
   Try-It 'the version before, updating itself' {
     Get-Process | ? { $_.Path -eq $exe } | % { $_.Kill() }; Start-Sleep 1
     $script:exe = $before; $was = (Get-Item $before).VersionInfo.ProductVersion
-    $h = Open settings; Press $h 'RustyManager*Check'; Press $h 'RustyManager*Update' 30
+    $h = Open settings; Press $h 'RustyManager*Update' 30 # since 0.3.0 it asks by itself
     Until 'the new one in its place' { (Get-Item $before).VersionInfo.ProductVersion -ne $was } 60
     Until 'the new one is open' { $script:p = Get-Process | ? { $_.Path -eq $before -and $_.MainWindowHandle -ne 0 } | Select-Object -First 1; $script:p } 20
     "      from $was to $((Get-Item $before).VersionInfo.ProductVersion), $((Get-FileHash $before).Hash)"
